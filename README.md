@@ -4,6 +4,8 @@
 
 ## 바로 쓰기 (설치·키 필요 없음)
 
+**웹에서 바로 찾기**: https://korea-benefits-mcp.onrender.com 에서 조건을 넣으면 됩니다.
+
 공개 서버 주소: **`https://korea-benefits-mcp.onrender.com/mcp`**
 
 - **Claude (웹·앱)**: 설정 > 커넥터 > 사용자 지정 커넥터 추가 → 위 주소 붙여 넣기

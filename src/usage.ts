@@ -8,6 +8,9 @@ import { todayKST } from "./util.js";
 
 interface Day {
   sessions: number;
+  /** 웹 화면 검색 수, 그중 그 브라우저의 첫 검색 수(= 새 사용자) */
+  webSearches?: number;
+  webNewUsers?: number;
   calls: Record<string, number>;
   clients: Record<string, number>;
 }
@@ -51,4 +54,11 @@ export function recordRpc(body: unknown) {
 
 export function usageSnapshot() {
   return { startedAt, days: Object.fromEntries([...days.entries()].sort()) };
+}
+
+/** 웹 화면 검색. first = 이 브라우저에서 처음 찾는 것 (브라우저에 표시만 남기고 서버는 번호를 받지 않는다) */
+export function recordWeb(first: boolean) {
+  const d = day();
+  d.webSearches = (d.webSearches ?? 0) + 1;
+  if (first) d.webNewUsers = (d.webNewUsers ?? 0) + 1;
 }

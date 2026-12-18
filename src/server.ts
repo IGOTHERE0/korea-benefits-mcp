@@ -3,13 +3,14 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import type { CacheFile, Profile, SourceKey } from "./types.js";
 import { SOURCE_LABEL } from "./types.js";
-import { applyStatus, evaluate, findForProfile, missingProfileHints, searchBenefits } from "./engine.js";
+import { missingProfileHints, searchBenefits } from "./engine.js";
 import { formatDetail, formatMatches, formatSearch, dataNote } from "./format.js";
 import { cachePath, loadData } from "./store.js";
 import { fetchGov24Detail, mergeGov24Detail } from "./sources/gov24.js";
 import { configFromEnv } from "./sync.js";
+import { runFind } from "./web.js";
 
-export const VERSION = "0.1.3";
+export const VERSION = "0.2.0";
 
 /** 캐시 파일이 바뀌면 다시 읽는다 */
 export class DataHolder {
@@ -107,18 +108,7 @@ export function createServer(holder = new DataHolder()): McpServer {
         business: a.business,
         keywords: a.interests,
       };
-      const results = findForProfile(data.benefits, p, { sources: a.sources as SourceKey[] | undefined, includeClosed: a.include_closed, strict: a.strict });
-      const offset = a.offset ?? 0;
-      const shown = results.slice(offset, offset + (a.limit ?? 15));
-      // 마감되어 빠졌지만 조건은 맞는 항목 수 (장학금은 학기마다 다시 모집하는 경우가 많다)
-      let closedHidden = 0;
-      if (!a.include_closed) {
-        const src = a.sources?.length ? new Set(a.sources) : undefined;
-        for (const b of data.benefits) {
-          if (src && !src.has(b.source)) continue;
-          if (applyStatus(b) === "closed" && evaluate(b, p, { includeClosed: true, strict: a.strict })) closedHidden++;
-        }
-      }
+      const { results, shown, offset, closedHidden } = runFind(data, p, { sources: a.sources as SourceKey[] | undefined, includeClosed: a.include_closed, strict: a.strict, offset: a.offset, limit: a.limit });
       return text(formatMatches(results, shown, p, data, missingProfileHints(p), offset, closedHidden));
     },
   );

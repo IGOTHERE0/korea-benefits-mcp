@@ -1,5 +1,6 @@
 import { createServer as createHttpServer, IncomingMessage, ServerResponse } from "node:http";
-import { recordRpc, usageSnapshot } from "./usage.js";
+import { recordRpc, recordWeb, usageSnapshot } from "./usage.js";
+import { WEB_SCRIPT, WEB_STYLE, webFind, webForm } from "./web.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { createServer, DataHolder, VERSION } from "./server.js";
 import { configFromEnv, syncAll } from "./sync.js";
@@ -81,13 +82,15 @@ async function landing(req: IncomingMessage, holder: DataHolder): Promise<string
     })
     .join("");
   return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>지원금 찾기 MCP</title><style>body{font-family:system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 16px;line-height:1.6;color:#222}code{background:#f2f2f2;padding:2px 6px;border-radius:4px;word-break:break-all}small{color:#666}</style></head>
-<body><h1>지원금 찾기 MCP</h1>
-<p>나이, 사는 곳, 소득, 가구 형태, 학생·취업 상태를 말하면 받을 수 있을 만한 <b>정부 지원금, 청년정책, 대학 장학금</b>을 찾아 주는 MCP 서버입니다. 키 없이 주소만 연결해 쓰면 됩니다.</p>
-<h2>연결하는 법</h2><p>MCP 서버 주소: <code>${esc(base)}/mcp</code></p>
+<title>내가 받을 수 있는 지원금 찾기</title><style>body{font-family:system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 16px;line-height:1.6;color:#222}code{background:#f2f2f2;padding:2px 6px;border-radius:4px;word-break:break-all}small{color:#666}${WEB_STYLE}</style></head>
+<body><h1>내가 받을 수 있는 지원금 찾기</h1>
+<p>나이, 사는 곳, 소득, 학생·취업 상태를 넣으면 <b>정부 지원금, 청년정책, 대학 장학금</b> 중 받을 수 있을 만한 것을 찾아 드려요. 아는 것만 넣어도 돼요. 가입은 필요 없어요.</p>
+${webForm()}
+<h2>Claude에 연결해서 쓰기 (MCP)</h2><p>Claude 같은 AI에 연결하면 "서울 사는 27살 취준생인데 받을 수 있는 거 있어?"처럼 말로 물어볼 수 있어요.</p><p>MCP 서버 주소: <code>${esc(base)}/mcp</code></p>
 <p>Claude에서는 설정 &gt; 커넥터 &gt; 사용자 지정 커넥터 추가에 위 주소를 넣으세요. Claude Code에서는 <code>claude mcp add --transport http benefits ${esc(base)}/mcp</code></p>
 <h2>데이터</h2><ul>${rows}</ul>
 <p><small>공공데이터포털(행정안전부, 한국장학재단)과 온통청년(한국고용정보원)의 공개 데이터를 사용한 비공식 서비스입니다. 결과는 자동 판정이므로 최종 자격과 신청 기간은 각 기관 공고에서 확인하세요. 입력한 조건은 저장하지 않습니다(날짜별 사용 횟수만 익명으로 셉니다). v${VERSION}</small></p>
+${WEB_SCRIPT}
 </body></html>`;
 }
 
@@ -108,6 +111,38 @@ export function startHttp(holder: DataHolder, port: number, log: Log) {
         res.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end(await landing(req, holder));
       } catch {
         res.writeHead(500).end();
+      }
+      return;
+    }
+    if (url.pathname === "/api/find") {
+      if (req.method !== "POST") {
+        res.writeHead(405, { allow: "POST" }).end();
+        return;
+      }
+      if (!allow(clientIp(req))) {
+        res.writeHead(429).end();
+        return;
+      }
+      try {
+        let raw = "";
+        for await (const ch of req) {
+          raw += ch;
+          if (raw.length > 20_000) {
+            res.writeHead(413).end();
+            return;
+          }
+        }
+        const a = JSON.parse(raw || "{}");
+        const data = await holder.get();
+        if (!data.benefits.length) {
+          res.writeHead(503).end();
+          return;
+        }
+        recordWeb(a?.first === true);
+        res.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }).end(JSON.stringify(webFind(data, a ?? {})));
+      } catch (e) {
+        log(`웹 찾기 오류: ${(e as Error).message}`);
+        if (!res.headersSent) res.writeHead(400).end();
       }
       return;
     }

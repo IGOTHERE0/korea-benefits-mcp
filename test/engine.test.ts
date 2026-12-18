@@ -276,3 +276,14 @@ test("익명 사용량: 연결과 도구 호출만 센다", async () => {
   assert.equal(d.clients["claude-ai"], 1);
   assert.equal(d.calls.find_benefits, 1);
 });
+test("웹 입력: 모르는 값은 버리고 빈 체크 목록은 '답함'으로 받는다", async () => {
+  const { profileFromWeb } = await import("../src/web.js");
+  const p = profileFromWeb({ age: "27", sex: "x", region: "서울", student: "university_leave", employment: ["job_seeker", "hacker"], household: [], married: "yes" });
+  assert.equal(p.age, 27);
+  assert.equal(p.sex, undefined);
+  assert.equal(p.student, "university_leave");
+  assert.deepEqual(p.occupations, ["job_seeker"]);
+  assert.deepEqual(p.household, []);
+  assert.equal(p.special, undefined);
+  assert.equal(p.married, undefined);
+});

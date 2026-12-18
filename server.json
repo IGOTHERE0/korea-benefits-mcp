@@ -8,7 +8,7 @@
     "source": "github"
   },
   "websiteUrl": "https://korea-benefits-mcp.onrender.com",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "remotes": [
     {
       "type": "streamable-http",

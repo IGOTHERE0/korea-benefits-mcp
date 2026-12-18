@@ -375,7 +375,14 @@ export function findForProfile(all: Benefit[], p: Profile, opts: MatchOptions = 
   }
   // 점수 순. '확인 필요'는 점수에서 이미 감점되어 있어 대체로 뒤로 간다
   results.sort((a, b) => b.score - a.score);
-  return results;
+  // 같은 사업이 여러 번 올라온 경우(부처·과 이름만 다른 중복 등록) 점수 높은 하나만 남긴다
+  const seen = new Set<string>();
+  return results.filter((r) => {
+    const k = `${r.benefit.source}|${r.benefit.title.replace(/\s+/g, "")}|${(r.benefit.support || r.benefit.summary).replace(/\s+/g, "").slice(0, 40)}`;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
 }
 
 /** 프로필에서 비어 있어 정확도를 떨어뜨리는 항목 */

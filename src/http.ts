@@ -1,6 +1,6 @@
 import { createServer as createHttpServer, IncomingMessage, ServerResponse } from "node:http";
-import { recordRpc, recordWeb, usageSnapshot } from "./usage.js";
-import { WEB_SCRIPT, WEB_STYLE, webFind, webForm } from "./web.js";
+import { cleanRef, recordRpc, recordVisit, recordWeb, refFromQuery, usageSnapshot } from "./usage.js";
+import { shortsPage, WEB_SCRIPT, WEB_STYLE, webFind, webForm } from "./web.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { createServer, DataHolder, VERSION } from "./server.js";
 import { configFromEnv, syncAll } from "./sync.js";
@@ -106,7 +106,13 @@ export function startHttp(holder: DataHolder, port: number, log: Log) {
       res.writeHead(200, { "content-type": "text/plain" }).end("ok");
       return;
     }
-    if (url.pathname === "/" && req.method === "GET") {
+    if ((url.pathname === "/" || url.pathname === "/s") && req.method === "GET") {
+      const ref = refFromQuery(url.searchParams);
+      if (ref) recordVisit(ref);
+      if (url.pathname === "/s") {
+        res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }).end(shortsPage());
+        return;
+      }
       try {
         res.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end(await landing(req, holder));
       } catch {
@@ -138,7 +144,7 @@ export function startHttp(holder: DataHolder, port: number, log: Log) {
           res.writeHead(503).end();
           return;
         }
-        recordWeb(a?.first === true);
+        recordWeb(a?.first === true, cleanRef(a?.ref));
         res.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }).end(JSON.stringify(webFind(data, a ?? {})));
       } catch (e) {
         log(`웹 찾기 오류: ${(e as Error).message}`);

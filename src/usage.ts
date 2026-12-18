@@ -6,11 +6,19 @@
  */
 import { todayKST } from "./util.js";
 
+interface RefCount {
+  visits: number;
+  searches: number;
+  newUsers: number;
+}
+
 interface Day {
   sessions: number;
   /** 웹 화면 검색 수, 그중 그 브라우저의 첫 검색 수(= 새 사용자) */
   webSearches?: number;
   webNewUsers?: number;
+  /** 유입 경로(쇼츠 고정 댓글 링크의 utm 값)별 방문·검색·새 사용자 수 */
+  refs?: Record<string, RefCount>;
   calls: Record<string, number>;
   clients: Record<string, number>;
 }
@@ -56,9 +64,42 @@ export function usageSnapshot() {
   return { startedAt, days: Object.fromEntries([...days.entries()].sort()) };
 }
 
+const clean = (v: unknown) => (typeof v === "string" ? v.replace(/[^\w.\-]/g, "").slice(0, 30) : "");
+
+/** 유입 경로 이름으로 쓸 수 있게 다듬는다. 영문·숫자·_.- 만 남기고 출처:콘텐츠 꼴로 60자 이하 */
+export function cleanRef(v: unknown): string | undefined {
+  if (typeof v !== "string") return undefined;
+  const [a, b] = v.split(":", 2).map(clean);
+  return [a, b].filter(Boolean).join(":") || undefined;
+}
+
+/** 주소의 utm 값에서 유입 경로 이름을 만든다. 예: ?utm_source=youtube&utm_content=ep01 → youtube:ep01 */
+export function refFromQuery(q: URLSearchParams): string | undefined {
+  const src = clean(q.get("utm_source"));
+  const what = clean(q.get("utm_content") ?? q.get("utm_campaign") ?? q.get("ref"));
+  if (!src && !what) return undefined;
+  return `${src || "direct"}${what ? ":" + what : ""}`;
+}
+
+function refCount(d: Day, ref: string): RefCount {
+  d.refs ??= {};
+  if (!(ref in d.refs) && Object.keys(d.refs).length >= 50) ref = "other";
+  return (d.refs[ref] ??= { visits: 0, searches: 0, newUsers: 0 });
+}
+
+/** utm이 붙은 주소로 들어온 화면 방문 (utm 없는 방문은 세지 않는다) */
+export function recordVisit(ref: string) {
+  refCount(day(), ref).visits++;
+}
+
 /** 웹 화면 검색. first = 이 브라우저에서 처음 찾는 것 (브라우저에 표시만 남기고 서버는 번호를 받지 않는다) */
-export function recordWeb(first: boolean) {
+export function recordWeb(first: boolean, ref?: string) {
   const d = day();
   d.webSearches = (d.webSearches ?? 0) + 1;
   if (first) d.webNewUsers = (d.webNewUsers ?? 0) + 1;
+  if (ref) {
+    const r = refCount(d, ref);
+    r.searches++;
+    if (first) r.newUsers++;
+  }
 }

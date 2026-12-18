@@ -54,7 +54,24 @@ function linkFor(b: Benefit): string {
   // 청년정책은 원자료 링크가 기관 홈페이지인 경우가 많아 온통청년 상세 화면으로 보낸다
   if (b.source === "youth") return `https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/${encodeURIComponent(b.sourceId)}`;
   if (b.url && /^https?:\/\//.test(b.url)) return b.url;
-  return `https://www.google.com/search?q=${encodeURIComponent(b.title + " " + b.provider)}`;
+  // 링크가 없으면 검색 엔진 대신 공식 화면으로 보낸다
+  if (b.source === "gov24") return `https://www.gov.kr/portal/rcvfvrSvc/dtlEx/${encodeURIComponent(b.sourceId)}`;
+  return "https://www.kosaf.go.kr/";
+}
+
+/** 링크가 어느 사이트로 가는지 사람이 읽는 이름 (공식 출처 표시용) */
+export function siteOf(url: string): string {
+  let host = "";
+  try {
+    host = new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+  if (host.endsWith("youthcenter.go.kr")) return "온통청년";
+  if (host.endsWith("gov.kr")) return "정부24";
+  if (host.endsWith("bokjiro.go.kr")) return "복지로";
+  if (host.endsWith("kosaf.go.kr")) return "한국장학재단";
+  return host;
 }
 
 export function webFind(data: CacheFile, a: Record<string, unknown>) {
@@ -77,6 +94,7 @@ export function webFind(data: CacheFile, a: Record<string, unknown>) {
       reasons: r.reasons.slice(0, 4),
       checks: r.checks.slice(0, 4).map((c) => c.replace(/\s+/g, " ").slice(0, 160)),
       url: linkFor(r.benefit),
+      site: siteOf(linkFor(r.benefit)),
     })),
   };
 }
@@ -106,6 +124,9 @@ export function webForm(): string {
 <div id="out" aria-live="polite"></div>`;
 }
 
+/** 주소의 utm 값을 이 탭에 기억해 두었다가 검색할 때 같이 보낸다 (어느 쇼츠에서 왔는지 세기 위해) */
+const REF_JS = `(()=>{const q=new URLSearchParams(location.search),c=x=>(x||'').replace(/[^\\w.\\-]/g,'').slice(0,30);const s=c(q.get('utm_source')),w=c(q.get('utm_content')||q.get('utm_campaign')||q.get('ref'));if(s||w)sessionStorage.setItem('kbm_ref',(s||'direct')+(w?':'+w:''))})();`;
+
 export const WEB_STYLE = `form label{display:block;margin:8px 0;font-size:14px;flex:1}form input:not([type=checkbox]),form select{display:block;width:100%;box-sizing:border-box;padding:8px;font-size:16px;border:1px solid #ccc;border-radius:6px;margin-top:4px}
 .row{display:flex;gap:12px}fieldset{border:1px solid #ddd;border-radius:6px;margin:10px 0;padding:6px 10px}legend{font-size:14px}.chk{display:inline-block!important;margin:4px 12px 4px 0!important}
 button{display:block;width:100%;margin-top:12px;padding:12px 20px;font-size:16px;border:0;border-radius:6px;background:#1a56db;color:#fff;cursor:pointer}
@@ -113,12 +134,13 @@ button{display:block;width:100%;margin-top:12px;padding:12px 20px;font-size:16px
 .card ul{margin:6px 0;padding-left:18px;font-size:14px}.sum{font-weight:600;margin-top:16px}`;
 
 export const WEB_SCRIPT = `<script>
+${REF_JS}
 const f=document.getElementById('f'),out=document.getElementById('out');let last=null;
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function body(off){const d=new FormData(f),o={offset:off};for(const k of ['age','sex','region','district','annual_income_manwon','median_income_percent','student','interests']){const v=d.get(k);if(v)o[k]=v}
 const m=d.get('married');if(m)o.married=m==='true';
 for(const k of ['employment','household','special']){const v=d.getAll(k);if(v.length||d.get(k+'_none'))o[k]=v}
-o.strict=!!d.get('strict');if(!localStorage.getItem('kbm_seen')){o.first=true}return o}
+o.strict=!!d.get('strict');if(!localStorage.getItem('kbm_seen')){o.first=true}const rf=sessionStorage.getItem('kbm_ref');if(rf)o.ref=rf;return o}
 async function go(off){const o=body(off);if(!off){out.textContent='찾는 중…'}
 const r=await fetch('/api/find',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o)});
 if(!r.ok){out.textContent=r.status===429?'요청이 너무 많아요. 잠시 뒤 다시 해 주세요.':'지금은 찾을 수 없어요. 잠시 뒤 다시 해 주세요.';return}
@@ -135,3 +157,66 @@ if(j.offset+j.items.length<j.total){const b=el('button',null,'더 보기');b.id=
 if(!off)out.appendChild(el('p','meta','공공데이터로 자동 판정한 결과예요. 최종 자격과 신청 기간은 각 기관 공고에서 꼭 확인하세요.'))}
 f.addEventListener('submit',e=>{e.preventDefault();go(0)});
 </script>`;
+
+const SIDOS = ["서울", "경기", "인천", "부산", "대구", "광주", "대전", "울산", "세종", "강원", "충북", "충남", "전북", "전남", "경북", "경남", "제주"];
+
+/** 쇼츠 고정 댓글에서 들어오는 휴대폰용 짧은 화면: 세 가지만 고르면 바로 찾는다 */
+export function shortsPage(): string {
+  const chip = (name: string, v: string, l: string, type = "radio") => `<label class="chip"><input type="${type}" name="${name}" value="${v}"><span>${l}</span></label>`;
+  return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>청년 지원금 30초 찾기</title><meta name="description" content="나이, 사는 곳, 지금 상황만 고르면 받을 수 있는 청년 지원금을 찾아 드려요. 정부24·온통청년 공식 공고로 연결돼요.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#f5f6f8;color:#191f28;line-height:1.5;-webkit-text-size-adjust:100%}
+main{max-width:480px;margin:0 auto;padding:28px 18px 40px}
+h1{font-size:26px;line-height:1.3;margin:0 0 6px;letter-spacing:-.5px}.lead{margin:0 0 22px;color:#4e5968;font-size:15px}
+.q{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px}.q h2{font-size:15px;margin:0 0 10px;color:#333d4b}
+input[type=number],select{width:100%;font-size:17px;padding:12px;border:1px solid #d1d6db;border-radius:10px;background:#fff;color:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip input{position:absolute;opacity:0;pointer-events:none}.chip span{display:inline-block;padding:9px 14px;border-radius:999px;background:#f2f4f6;font-size:15px;cursor:pointer;user-select:none}
+.chip input:checked+span{background:#3182f6;color:#fff}.chip input:focus-visible+span{outline:2px solid #3182f6;outline-offset:2px}
+button{width:100%;padding:16px;font-size:17px;font-weight:700;border:0;border-radius:14px;background:#3182f6;color:#fff;cursor:pointer;margin-top:6px}button:disabled{opacity:.6}
+#out{margin-top:22px}.sum{font-weight:700;font-size:17px;margin:0 0 10px}.note{font-size:13px;color:#6b7684}
+.card{background:#fff;border-radius:16px;padding:16px;margin:10px 0}.card h3{margin:6px 0 4px;font-size:17px;line-height:1.35}.card p{margin:6px 0;font-size:14px;color:#4e5968}
+.tags{display:flex;gap:6px;flex-wrap:wrap;font-size:12px}.tag{padding:2px 8px;border-radius:6px;background:#f2f4f6;color:#4e5968}.ok{background:#e8f3ff;color:#1b64da}.maybe{background:#fff3e0;color:#b25e00}
+.sup{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card ul{margin:6px 0 0;padding-left:18px;font-size:13px;color:#4e5968}
+.go{display:block;margin-top:10px;padding:11px;border-radius:10px;background:#f2f4f6;color:#191f28;text-decoration:none;text-align:center;font-size:15px;font-weight:600}
+.more{background:#fff;color:#3182f6;border:1px solid #d1d6db}
+footer{margin-top:28px;font-size:12px;color:#8b95a1}footer a{color:#6b7684}
+</style></head>
+<body><main>
+<h1>나도 받을 수 있는<br>청년 지원금, 30초면 찾아요</h1>
+<p class="lead">세 가지만 고르세요. 가입도, 이름도 필요 없어요.</p>
+<form id="f" autocomplete="off">
+<div class="q"><h2>1. 만 나이</h2><input name="age" type="number" min="15" max="45" inputmode="numeric" placeholder="예: 27" required></div>
+<div class="q"><h2>2. 사는 곳</h2><select name="region" required><option value="">시도를 골라 주세요</option>${SIDOS.map((s) => `<option>${s}</option>`).join("")}</select></div>
+<div class="q"><h2>3. 지금 나는</h2><div class="chips">${chip("st", "job", "취업 준비 중")}${chip("st", "work", "직장인")}${chip("st", "univ", "대학생")}${chip("st", "etc", "해당 없음")}</div></div>
+<div class="q"><h2>관심 있는 것 <span class="note">(고르지 않아도 돼요)</span></h2><div class="chips">${chip("in", "월세 주거 전세", "월세·주거", "checkbox")}${chip("in", "취업 일자리 구직", "취업", "checkbox")}${chip("in", "저축 자산 적금", "목돈 모으기", "checkbox")}${chip("in", "교통", "교통비", "checkbox")}${chip("in", "장학금 학자금", "장학금", "checkbox")}${chip("in", "창업", "창업", "checkbox")}</div></div>
+<button type="submit" id="btn">내 지원금 찾기</button>
+</form>
+<div id="out" aria-live="polite"></div>
+<footer><p>공공데이터포털(행정안전부 보조금24, 한국장학재단)과 온통청년(한국고용정보원)의 공개 데이터로 자동 판정한 결과예요. 최종 자격과 신청 기간은 각 기관의 공식 공고에서 꼭 확인하세요. 입력한 내용은 저장하지 않아요.</p>
+<p><a href="/">소득·가구 조건까지 넣어 더 자세히 찾기</a></p></footer>
+</main>
+<script>
+${REF_JS}
+const f=document.getElementById('f'),out=document.getElementById('out'),btn=document.getElementById('btn');
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+const ST={job:{employment:['job_seeker'],student:'none'},work:{employment:['employee'],student:'none'},univ:{student:'university'},etc:{}};
+function body(off){const d=new FormData(f),o={offset:off,age:d.get('age'),region:d.get('region')};Object.assign(o,ST[d.get('st')]||{});
+const ins=d.getAll('in');if(ins.length)o.interests=ins.join(' ');if(!localStorage.getItem('kbm_seen'))o.first=true;const rf=sessionStorage.getItem('kbm_ref');if(rf)o.ref=rf;return o}
+async function go(off){const o=body(off);if(!off){out.textContent='';out.appendChild(el('p','note','찾는 중이에요… 처음엔 몇 초 걸릴 수 있어요.'));btn.disabled=true}
+let r;try{r=await fetch('/api/find',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o)})}catch{r={ok:false,status:0}}
+btn.disabled=false;if(!r.ok){out.textContent=r.status===429?'요청이 너무 많아요. 잠시 뒤 다시 해 주세요.':r.status===503?'데이터를 준비하는 중이에요. 30초 뒤 다시 눌러 주세요.':'지금은 찾을 수 없어요. 잠시 뒤 다시 해 주세요.';return}
+localStorage.setItem('kbm_seen','1');const j=await r.json();
+if(!off){out.textContent='';out.appendChild(el('p','sum',j.matches?'조건이 맞는 지원 '+j.matches+'건을 찾았어요':'확인해 볼 만한 지원 '+j.total+'건을 찾았어요'));
+if(j.total>j.matches&&j.matches)out.appendChild(el('p','note','그 밖에 조건을 더 확인해야 하는 것 '+(j.total-j.matches)+'건도 아래에 이어서 보여 드려요.'))}
+const old=document.getElementById('more');if(old)old.remove();
+for(const it of j.items){const c=el('div','card');const tg=el('div','tags');tg.appendChild(el('span','tag '+(it.verdict==='조건 맞음'?'ok':'maybe'),it.verdict));tg.appendChild(el('span','tag',it.status));c.appendChild(tg);
+c.appendChild(el('h3',null,it.title));if(it.support)c.appendChild(el('p','sup',it.support));c.appendChild(el('p','note',it.provider));
+if(it.checks.length){const u=el('ul');for(const x of it.checks.slice(0,2))u.appendChild(el('li',null,'확인할 것: '+x));c.appendChild(u)}
+const st=it.site||({'youthcenter.go.kr':'온통청년','gov.kr':'정부24','kosaf.go.kr':'한국장학재단'})[new URL(it.url).hostname.replace(/^www\\./,'')]||'';const a=el('a','go',(st?st+'에서 ':'')+'공식 공고 보기');a.href=it.url;a.target='_blank';a.rel='noopener';c.appendChild(a);out.appendChild(c)}
+if(j.offset+j.items.length<j.total){const b=el('button','more','더 보기');b.id='more';b.type='button';b.onclick=()=>go(j.offset+j.items.length);out.appendChild(b)}
+if(!off)out.scrollIntoView({behavior:'smooth'})}
+f.addEventListener('submit',e=>{e.preventDefault();go(0)});
+</script></body></html>`;
+}

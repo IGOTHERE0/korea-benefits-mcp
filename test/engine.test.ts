@@ -287,3 +287,18 @@ test("웹 입력: 모르는 값은 버리고 빈 체크 목록은 '답함'으로
   assert.equal(p.special, undefined);
   assert.equal(p.married, undefined);
 });
+
+test("유입 경로: utm 값을 다듬어 출처:콘텐츠로 센다", async () => {
+  const { refFromQuery, cleanRef } = await import("../src/usage.js");
+  assert.equal(refFromQuery(new URLSearchParams("utm_source=youtube&utm_content=ep01")), "youtube:ep01");
+  assert.equal(refFromQuery(new URLSearchParams("utm_content=<b>ep02")), "direct:bep02");
+  assert.equal(refFromQuery(new URLSearchParams("")), undefined);
+  assert.equal(cleanRef("youtube:ep01:x"), "youtube:ep01");
+  assert.equal(cleanRef(42), undefined);
+});
+test("공식 출처 이름", async () => {
+  const { siteOf } = await import("../src/web.js");
+  assert.equal(siteOf("https://www.youthcenter.go.kr/x"), "온통청년");
+  assert.equal(siteOf("https://www.gov.kr/portal/rcvfvrSvc/dtlEx/1"), "정부24");
+  assert.equal(siteOf("nope"), "");
+});

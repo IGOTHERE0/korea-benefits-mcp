@@ -31,7 +31,12 @@ jobs:
             const maxMerge = (a = {}, b = {}) => { const o = { ...a }; for (const k in b) o[k] = Math.max(o[k] ?? 0, b[k]); return o; };
             for (const [d, v] of Object.entries(now)) {
               const old = all[d] ?? { sessions: 0, calls: {}, clients: {} };
-              all[d] = { sessions: Math.max(old.sessions, v.sessions), calls: maxMerge(old.calls, v.calls), clients: maxMerge(old.clients, v.clients) };
+              const refs = { ...(old.refs ?? {}) };
+              for (const k in v.refs ?? {}) refs[k] = maxMerge(refs[k], v.refs[k]);
+              all[d] = {
+                sessions: Math.max(old.sessions, v.sessions), calls: maxMerge(old.calls, v.calls), clients: maxMerge(old.clients, v.clients),
+                webSearches: Math.max(old.webSearches ?? 0, v.webSearches ?? 0), webNewUsers: Math.max(old.webNewUsers ?? 0, v.webNewUsers ?? 0), refs,
+              };
             }
             const sorted = Object.fromEntries(Object.entries(all).sort());
             fs.writeFileSync("usage.json", JSON.stringify(sorted, null, 1) + "\n");

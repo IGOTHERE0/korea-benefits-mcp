@@ -75,6 +75,14 @@ test("HTTP 모드: initialize 와 tools/list", async () => {
     assert.equal(health, "ok");
     const page = await fetch(`http://localhost:${port}/`).then((r) => r.text());
     assert.match(page, /\/mcp<\/code>/);
+    const shorts = await fetch(`http://localhost:${port}/s?utm_source=youtube&utm_medium=shorts&utm_content=ep01`).then((r) => r.text());
+    assert.match(shorts, /30초면 찾아요/);
+    const found = await fetch(`http://localhost:${port}/api/find`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ age: 25, region: "서울", first: true, ref: "youtube:ep01" }) }).then((r) => r.json() as Promise<any>);
+    assert.ok(found.items.length > 0);
+    assert.ok(found.items.every((i: any) => !i.url.includes("google.com")));
+    const stats = await fetch(`http://localhost:${port}/stats`).then((r) => r.json() as Promise<any>);
+    const today = Object.values(stats.days).at(-1) as any;
+    assert.deepEqual(today.refs["youtube:ep01"], { visits: 1, searches: 1, newUsers: 1 });
   } finally {
     child.kill();
   }

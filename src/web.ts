@@ -4,8 +4,8 @@ import { SOURCE_LABEL } from "./types.js";
 import { applyStatus, evaluate, findForProfile, STATUS_LABEL } from "./engine.js";
 
 /** MCP 도구와 웹이 같이 쓰는 찾기 */
-export function runFind(data: CacheFile, p: Profile, o: { sources?: SourceKey[]; includeClosed?: boolean; strict?: boolean; offset?: number; limit?: number }) {
-  const results = findForProfile(data.benefits, p, { sources: o.sources, includeClosed: o.includeClosed, strict: o.strict });
+export function runFind(data: CacheFile, p: Profile, o: { sources?: SourceKey[]; includeClosed?: boolean; strict?: boolean; offset?: number; limit?: number; registeredSince?: string }) {
+  const results = findForProfile(data.benefits, p, { sources: o.sources, includeClosed: o.includeClosed, strict: o.strict, registeredSince: o.registeredSince });
   const offset = o.offset ?? 0;
   const shown = results.slice(offset, offset + (o.limit ?? 15));
   // 마감되어 빠졌지만 조건은 맞는 항목 수 (장학금은 학기마다 다시 모집하는 경우가 많다)
@@ -14,7 +14,7 @@ export function runFind(data: CacheFile, p: Profile, o: { sources?: SourceKey[];
     const src = o.sources?.length ? new Set(o.sources) : undefined;
     for (const b of data.benefits) {
       if (src && !src.has(b.source)) continue;
-      if (applyStatus(b) === "closed" && evaluate(b, p, { includeClosed: true, strict: o.strict })) closedHidden++;
+      if (applyStatus(b) === "closed" && evaluate(b, p, { includeClosed: true, strict: o.strict, registeredSince: o.registeredSince })) closedHidden++;
     }
   }
   return { results, shown, offset, closedHidden };

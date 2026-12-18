@@ -4,6 +4,7 @@ import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Benefit, CacheFile, SourceKey, SourceMeta } from "./types.js";
+import { CORE_SOURCES } from "./types.js";
 import { normalizeGov24 } from "./sources/gov24.js";
 import { normalizeYouth } from "./sources/youth.js";
 import { parseScholarshipCsv } from "./sources/scholarship.js";
@@ -65,12 +66,12 @@ export async function buildSampleCache(dir = SAMPLE_DIR): Promise<CacheFile> {
 export async function loadData(): Promise<CacheFile> {
   const real = await readCache();
   const useSample = process.env.SUBSIDY_MCP_SAMPLE !== "0";
-  if (real && (Object.keys(real.sources).length === 3 || !useSample)) return real;
+  if (real && (CORE_SOURCES.every((s) => real.sources[s]) || !useSample)) return real;
   if (!useSample) return real ?? { version: 1, generatedAt: new Date().toISOString(), sources: {}, benefits: [] };
   const sample = await buildSampleCache();
   if (!real) return sample;
   let c = real;
-  for (const s of ["gov24", "youth", "scholarship"] as SourceKey[]) {
+  for (const s of CORE_SOURCES as readonly SourceKey[]) {
     if (!real.sources[s]) c = replaceSource(c, s, sample.benefits.filter((b) => b.source === s), sample.sources[s]!);
   }
   return c;

@@ -5,7 +5,8 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import { createServer, DataHolder, VERSION } from "./server.js";
 import { configFromEnv, syncAll } from "./sync.js";
 import { readCache } from "./store.js";
-import { SOURCE_LABEL } from "./types.js";
+import { ALL_SOURCES, SOURCE_LABEL } from "./types.js";
+import type { SourceKey } from "./types.js";
 
 type Log = (m: string) => void;
 
@@ -14,21 +15,27 @@ export function startScheduler(log: Log) {
   const hours = Number(process.env.SUBSIDY_MCP_SYNC_INTERVAL_HOURS ?? "24");
   if (!(hours > 0)) return;
   let running = false;
+  const lastFail = new Map<SourceKey, number>();
   const check = async () => {
     if (running) return;
     const cfg = configFromEnv();
-    if (!cfg.gov24Key && !cfg.youthKey && !cfg.scholarshipCsv) return;
+    if (!cfg.gov24Key && !cfg.youthKey && !cfg.scholarshipCsv && !cfg.bizinfoKey) return;
     const c = await readCache().catch(() => undefined);
-    const want = [cfg.gov24Key && "gov24", cfg.youthKey && "youth", cfg.scholarshipCsv && "scholarship"].filter(Boolean) as string[];
-    const stale = want.some((s) => {
-      const m = c?.sources[s as keyof typeof c.sources];
-      return !m || m.sample || Date.now() - Date.parse(m.fetchedAt) > hours * 3600_000;
+    const want = [cfg.gov24Key && "gov24", cfg.youthKey && "youth", cfg.scholarshipCsv && "scholarship", cfg.bizinfoKey && "bizinfo"].filter(Boolean) as SourceKey[];
+    const stale = want.filter((s) => {
+      const m = c?.sources[s];
+      if (m && !m.sample && Date.now() - Date.parse(m.fetchedAt) <= hours * 3600_000) return false;
+      // 실패한 출처는 3시간 뒤 다시 시도한다 (매시간 같은 실패를 되풀이하지 않게)
+      const f = lastFail.get(s);
+      return !f || Date.now() - f > 3 * 3600_000;
     });
-    if (!stale) return;
+    if (!stale.length) return;
+    cfg.only = stale;
     running = true;
     log("데이터 갱신 시작");
     try {
       const r = await syncAll(cfg, log);
+      for (const s of Object.keys(r.failed) as SourceKey[]) lastFail.set(s, Date.now());
       log(`데이터 갱신 끝: ${JSON.stringify(r.updated)}${Object.keys(r.failed).length ? ` 실패 ${JSON.stringify(r.failed)}` : ""}`);
     } catch (e) {
       log(`데이터 갱신 실패: ${(e as Error).message}`);
@@ -74,7 +81,7 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 async function landing(req: IncomingMessage, holder: DataHolder): Promise<string> {
   const base = process.env.PUBLIC_URL || `https://${req.headers.host ?? "localhost"}`;
   const data = await holder.get();
-  const rows = (["gov24", "youth", "scholarship"] as const)
+  const rows = ALL_SOURCES.filter((s) => s !== "bizinfo" || data.sources[s])
     .map((s) => {
       const m = data.sources[s];
       const when = m ? (m.sample ? "샘플" : (m.dataDate ?? m.fetchedAt.slice(0, 10)) + " 기준") : "준비 중";

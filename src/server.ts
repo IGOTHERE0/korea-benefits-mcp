@@ -2,7 +2,9 @@ import { stat } from "node:fs/promises";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import type { CacheFile, Profile, SourceKey } from "./types.js";
-import { SOURCE_LABEL } from "./types.js";
+import { ALL_SOURCES, SOURCE_LABEL } from "./types.js";
+import { dailyDigest } from "./digest.js";
+import { todayKST } from "./util.js";
 import { missingProfileHints, searchBenefits } from "./engine.js";
 import { formatDetail, formatMatches, formatSearch, dataNote } from "./format.js";
 import { cachePath, loadData } from "./store.js";
@@ -32,7 +34,7 @@ export class DataHolder {
   }
 }
 
-const sourceEnum = z.enum(["gov24", "youth", "scholarship"]);
+const sourceEnum = z.enum(["gov24", "youth", "scholarship", "bizinfo"]);
 const text = (t: string) => ({ content: [{ type: "text" as const, text: t }] });
 const NOT_READY = text("데이터를 준비하는 중입니다. 몇 분 뒤 다시 시도해 주세요.");
 
@@ -44,7 +46,8 @@ export function createServer(holder = new DataHolder()): McpServer {
         "한국의 정부 지원금(정부24·보조금24), 청년정책(온통청년), 대학 장학금(한국장학재단)을 찾아 주는 서버입니다. " +
         "사용자가 자기 조건을 말하면 find_benefits 를, 이름이나 주제로 찾으면 search_benefits 를, 한 항목을 자세히 보려면 get_benefit_detail 을 쓰세요. " +
         "나이는 만 나이입니다. 결과는 자동 판정이므로 사용자에게 '확인할 것'과 공식 공고 확인을 함께 안내하세요. " +
-        "조건이 부족하면 결과에 나온 '더 정확하게 찾으려면' 항목을 사용자에게 물어보세요.",
+        "조건이 부족하면 결과에 나온 '더 정확하게 찾으려면' 항목을 사용자에게 물어보세요. " +
+        "소상공인·사업자가 오늘 새로 올라온 지원사업 공고를 물으면 daily_digest 를 쓰세요 (기업마당 공고가 켜져 있을 때).",
     },
   );
 
@@ -85,6 +88,7 @@ export function createServer(holder = new DataHolder()): McpServer {
         strict: z.boolean().optional().describe("true면 확인 필요 항목(지역·대상 미확인 포함)은 모두 빼고 조건이 확실히 맞는 것만"),
         limit: z.number().int().min(1).max(50).optional().describe("보여 줄 개수 (기본 15)"),
         offset: z.number().int().min(0).optional().describe("건너뛸 개수 (다음 쪽 보기)"),
+        new_since_days: z.number().int().min(1).max(60).optional().describe("최근 며칠 안에 새로 등록된 공고만 (기업마당 공고에만 등록일이 있음)"),
       },
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
@@ -108,7 +112,8 @@ export function createServer(holder = new DataHolder()): McpServer {
         business: a.business,
         keywords: a.interests,
       };
-      const { results, shown, offset, closedHidden } = runFind(data, p, { sources: a.sources as SourceKey[] | undefined, includeClosed: a.include_closed, strict: a.strict, offset: a.offset, limit: a.limit });
+      const registeredSince = a.new_since_days ? new Date(Date.parse(`${todayKST()}T00:00:00Z`) - a.new_since_days * 86400_000).toISOString().slice(0, 10) : undefined;
+      const { results, shown, offset, closedHidden } = runFind(data, p, { sources: a.sources as SourceKey[] | undefined, includeClosed: a.include_closed, strict: a.strict, offset: a.offset, limit: a.limit, registeredSince });
       return text(formatMatches(results, shown, p, data, missingProfileHints(p), offset, closedHidden));
     },
   );
@@ -164,6 +169,31 @@ export function createServer(holder = new DataHolder()): McpServer {
   );
 
   server.registerTool(
+    "daily_digest",
+    {
+      title: "소상공인 오늘의 새 지원사업 공고",
+      description:
+        "사업장 지역과 사업 상태를 넣으면 기업마당에 최근 새로 올라온 지원사업 공고 중 맞는 것을 마감 순으로 정리한 초안을 만듭니다. " +
+        "공고명·신청기간·지원대상은 원문 그대로이고 항목마다 출처 링크가 붙습니다. 자료가 없거나 오래되면 'BLOCKED'만 돌려주니 그대로 전하고 지어내지 마세요. " +
+        "'[Needs human]' 표시 항목은 사람이 원문을 확인해야 합니다.",
+      inputSchema: {
+        region: z.string().describe("사업장 시도. 예: 서울, 경기도"),
+        district: z.string().optional().describe("사업장 시군구. 예: 마포구"),
+        business: z.enum(["preparing", "operating", "closing"]).optional().describe("사업 상태 (기본 operating: 영업 중)"),
+        interests: z.string().optional().describe("관심 분야 단어. 예: 금융 경영 판로"),
+        since_days: z.number().int().min(1).max(14).optional().describe("며칠 전부터 등록된 공고를 볼지 (기본 1)"),
+        limit: z.number().int().min(1).max(30).optional().describe("보여 줄 개수 (기본 10)"),
+      },
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async (a) => {
+      const data = await holder.get();
+      const p: Profile = { sido: a.region, sigungu: a.district, business: a.business ?? "operating", occupations: ["self_employed"], keywords: a.interests };
+      return text(dailyDigest(data, p, { sinceDays: a.since_days, limit: a.limit }));
+    },
+  );
+
+  server.registerTool(
     "data_status",
     {
       title: "데이터 상태",
@@ -177,12 +207,12 @@ export function createServer(holder = new DataHolder()): McpServer {
       const lines = [
         dataNote(data),
         "",
-        ...(["gov24", "youth", "scholarship"] as const).map((s) => {
+        ...ALL_SOURCES.map((s) => {
           const m = data.sources[s];
           return `- ${SOURCE_LABEL[s]}: ${m ? `${m.count}건, ${m.sample ? "샘플" : `${m.fetchedAt} 수집`}` : "없음"}`;
         }),
         "",
-        `설정: 공공데이터포털 키 ${cfg.gov24Key ? "있음" : "없음"}, 온통청년 키 ${cfg.youthKey ? "있음" : "없음"}, 장학금 CSV ${cfg.scholarshipCsv ? "지정됨" : "없음"}`,
+        `설정: 공공데이터포털 키 ${cfg.gov24Key ? "있음" : "없음"}, 온통청년 키 ${cfg.youthKey ? "있음" : "없음"}, 장학금 CSV ${cfg.scholarshipCsv ? "지정됨" : "없음"}, 기업마당 공고 ${cfg.bizinfoKey ? "켜짐" : "꺼짐"}`,
         `캐시 위치: ${cachePath()}`,
       ];
       return text(lines.join("\n"));

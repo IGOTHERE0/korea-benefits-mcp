@@ -1,0 +1,57 @@
+{
+  "_comment": "테스트용 가상 응답. 실제 공고가 아님. 필드 이름은 기업마당 API 안내(bizinfo.go.kr/apiDetail.do?id=bizinfoApi) 기준",
+  "response": {
+    "header": { "resultCode": "00", "resultMsg": "NORMAL SERVICE." },
+    "body": {
+      "totalCount": 4,
+      "items": {
+        "item": [
+          {
+            "pblancId": "PBLN_TEST0001",
+            "pblancNm": "[서울] 2027년 마포구 소상공인 경영개선 지원사업 참여자 모집",
+            "pblancUrl": "/web/lay1/bbs/S1T122C128/AS/74/view.do?pblancId=PBLN_TEST0001",
+            "jrsdInsttNm": "서울특별시 마포구",
+            "excInsttNm": "마포구 일자리경제과",
+            "bsnsSumryCn": "<p>점포 환경 개선 비용 일부 지원</p>",
+            "pldirSportRealmLclasCodeNm": "경영",
+            "trgetNm": "마포구 소재 소상공인",
+            "reqstBeginEndDe": "20261218 ~ 20270115",
+            "hashTags": "경영,서울,마포구,소상공인",
+            "creatPnttm": "2026-12-18 09:10:00",
+            "inqireCo": "12"
+          },
+          {
+            "pblancId": "PBLN_TEST0002",
+            "pblancNm": "2027년 수출바우처 참여기업 모집",
+            "pblancUrl": "https://www.bizinfo.go.kr/web/lay1/bbs/S1T122C128/AS/74/view.do?pblancId=PBLN_TEST0002",
+            "jrsdInsttNm": "중소벤처기업부",
+            "trgetNm": "중소기업",
+            "reqstBeginEndDe": "20261220 ~ 20270110",
+            "hashTags": "수출,중소기업",
+            "creatPnttm": "2026-12-17 15:00:00"
+          },
+          {
+            "pblancId": "PBLN_TEST0003",
+            "pblancNm": "[부산] 부산 전통시장 상인 교육",
+            "pblancUrl": "/web/lay1/bbs/S1T122C128/AS/74/view.do?pblancId=PBLN_TEST0003",
+            "jrsdInsttNm": "부산광역시",
+            "trgetNm": "부산 전통시장 상인",
+            "reqstBeginEndDe": "예산 소진시까지",
+            "hashTags": "부산,교육",
+            "creatPnttm": "2026-12-18 08:00:00"
+          },
+          {
+            "pblancId": "PBLN_TEST0004",
+            "pblancNm": "2026년 소상공인 정책자금 (지난 공고)",
+            "pblancUrl": "/web/lay1/bbs/S1T122C128/AS/74/view.do?pblancId=PBLN_TEST0004",
+            "jrsdInsttNm": "소상공인시장진흥공단",
+            "trgetNm": "소상공인",
+            "reqstBeginEndDe": "20260101 ~ 20261231",
+            "hashTags": "금융",
+            "creatPnttm": "2026-01-02 09:00:00"
+          }
+        ]
+      }
+    }
+  }
+}

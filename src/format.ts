@@ -1,12 +1,12 @@
 import type { Benefit, CacheFile, Profile } from "./types.js";
-import { SOURCE_LABEL, SOURCE_SHORT } from "./types.js";
+import { ALL_SOURCES, SOURCE_LABEL, SOURCE_SHORT } from "./types.js";
 import { ageLabel, applyStatus, bandsLabel, MatchResult, STATUS_LABEL, tagLabel } from "./engine.js";
 import { truncate } from "./util.js";
 
 export const DISCLAIMER = "※ 공공데이터를 바탕으로 자동 판정한 결과입니다. 최종 자격과 신청 기간은 각 기관 공고에서 꼭 확인하세요.";
 
 export function dataNote(c: CacheFile): string {
-  const parts = (["gov24", "youth", "scholarship"] as const).map((s) => {
+  const parts = ALL_SOURCES.filter((s) => s !== "bizinfo" || c.sources[s]).map((s) => {
     const m = c.sources[s];
     if (!m) return `${SOURCE_SHORT[s]} 없음`;
     return `${SOURCE_SHORT[s]} ${m.count}건${m.sample ? "(샘플)" : m.dataDate ? ` (원자료 ${m.dataDate} 기준)` : ` (${m.fetchedAt.slice(0, 10)} 수집)`}`;

@@ -5,5 +5,34 @@
   "clients": {
    "deploy-check": 1
   }
+ },
+ "2026-12-19": {
+  "sessions": 40,
+  "calls": {},
+  "clients": {
+   "RankSharkBot": 3,
+   "alalanet-prober": 6,
+   "glimind-probe": 8,
+   "contextdog": 3,
+   "glama": 2,
+   "agent-collector": 1,
+   "HorizontalProbe": 1,
+   "mcpyp-probe": 3,
+   "mcp2-research": 1,
+   "Stream": 1,
+   "ainet-probe": 2,
+   "addrbook-probe": 1,
+   "mcpindex-trust": 1,
+   "agentsieve-bot": 1,
+   "agentgid-catalog": 1,
+   "DuamiBot": 1,
+   "boomboom-bridge-directory": 1,
+   "agent-tools-review": 1,
+   "agent-tools.cloud": 1,
+   "AnchorTerminalBot": 1
+  },
+  "webSearches": 0,
+  "webNewUsers": 0,
+  "webFrom": {}
  }
 }

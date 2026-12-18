@@ -147,6 +147,13 @@ export function normalizeYouth(p: Record<string, unknown>, zipNames: Map<string,
     const sigungu = names.every((n) => n) && zips.length <= 30 ? [...new Set(names as string[])] : [];
     region = { scope: "local", sido: sidos, sigungu, text: zips.length > 10 ? `${zips.length}개 시군구` : zips.join(",") };
   }
+  // 지역 코드는 전국(또는 없음)인데 주관 기관이 지자체인 경우: 대부분 그 지역 주민 대상이지만
+  // 귀환·유치 사업처럼 다른 지역 사람이 대상인 것도 있어 '확인 필요'로 둔다
+  if (region.scope !== "local" && str(p.pvsnInstGroupCd) !== "0054001") {
+    const org = str(p.sprvsnInstCdNm) || str(p.operInstCdNm);
+    const hit = parseLeadingRegion(org);
+    if (hit) region = { scope: "unknown", sido: [hit.sido], sigungu: hit.sigungu ? [hit.sigungu] : [], text: `${org.split(/\s+/).slice(0, 2).join(" ")} 사업` };
+  }
 
   const aplyYmd = str(p.aplyYmd);
   const dates = extractDates(aplyYmd);

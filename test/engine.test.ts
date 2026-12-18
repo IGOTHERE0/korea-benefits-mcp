@@ -257,3 +257,12 @@ test("휴학생: 재학생 참여 제한", () => {
   assert.equal(ev2(b2, { student: "university_leave" }), undefined);
   assert.equal(ev2(b2, { student: "university" }, { strict: true }), undefined);
 });
+test("지자체 사업인데 지역 코드가 전국인 청년정책: 다른 지역이면 확인 필요, strict면 제외", async () => {
+  const { normalizeYouth } = await import("../src/sources/youth.js");
+  const b = normalizeYouth({ plcyNo: "X1", plcyNm: "청년성장프로젝트", sprvsnInstCdNm: "세종특별자치시", zipCd: "" } as any, new Map());
+  assert.equal(b.region.scope, "unknown");
+  assert.deepEqual(b.region.sido.length, 1);
+  assert.equal(ev2(b, { age: 23 }, { strict: true }), undefined);
+  assert.equal(ev2(b, { age: 23, sido: "서울" })?.verdict, "maybe");
+  assert.notEqual(ev2(b, { age: 23, sido: "세종" }, { strict: true }), undefined);
+});

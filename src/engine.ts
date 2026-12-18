@@ -205,6 +205,19 @@ export function evaluate(b: Benefit, p: Profile, opts: MatchOptions = {}): Match
       checks.push(`지역 한정: ${b.region.sido.join(", ")} ${b.region.sigungu.join(", ")}`.trim());
       maybe = true;
     }
+  } else if (b.region.scope === "unknown" && b.region.sido.length) {
+    // 지자체 사업인데 원자료 지역 코드가 전국으로 되어 있는 것
+    const where = `${b.region.sido[0]}${b.region.sigungu.length ? " " + b.region.sigungu.join(", ") : ""}`;
+    const sameS = !!sido && b.region.sido.some((x) => sameSido(x, sido));
+    const sameG = !b.region.sigungu.length || (!!p.sigungu && b.region.sigungu.some((s) => p.sigungu!.includes(s) || s.includes(p.sigungu!)));
+    if (sameS && sameG) {
+      reasons.push(`${where} 사업 (사는 곳과 같음)`);
+      score += 1;
+    } else {
+      checks.push(`${where} 지자체 사업: 다른 지역 주민도 신청할 수 있는지 확인`);
+      maybe = true;
+      score -= 2;
+    }
   } else if (b.region.scope === "unknown" && b.region.text) {
     checks.push(`지역 조건 확인: ${b.region.text}`);
     maybe = true;

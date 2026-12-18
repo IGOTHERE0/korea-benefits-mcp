@@ -43,6 +43,11 @@ fly deploy
 1. 새 CSV를 `data/` 폴더에 넣고 Dockerfile의 `SCHOLARSHIP_CSV` 파일 이름을 바꿉니다 (파일 이름의 날짜가 기준일로 표시됨).
 2. `fly deploy`
 
+## 기업마당 공고 켜기 (소상공인 공고)
+1. 공공데이터포털에서 정부24 키를 받은 같은 계정으로 [15157820 중소기업 지원사업 공고 조회 서비스](https://www.data.go.kr/data/15157820/openapi.do) 활용신청을 합니다.
+2. Render 대시보드 > 서비스 > Environment 에 `BIZINFO_ENABLED` = `1` 을 추가합니다. 키는 지금 있는 `DATA_GO_KR_SERVICE_KEY`를 같이 씁니다.
+3. 재시작 후 `data_status` 에 "기업마당 공고 켜짐"과 건수가 보이면 됩니다. 실패하면 로그에 이유(예: 활용신청 미반영)가 찍히고 다른 출처는 그대로 동작합니다.
+
 ## 운영 설정 (환경변수)
 | 이름 | 기본값 | 뜻 |
 | --- | --- | --- |

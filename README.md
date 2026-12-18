@@ -21,6 +21,9 @@
 | 행정안전부 대한민국 공공서비스(혜택) 정보 (정부24·보조금24) | 중앙부처·지자체 지원 서비스 약 1만 건과 구조화된 자격 조건 | 공공데이터포털 API ([15113968](https://www.data.go.kr/data/15113968/openapi.do)) |
 | 한국고용정보원 온통청년 청년정책 | 청년정책(일자리, 주거, 교육, 복지문화, 참여권리) | 온통청년 오픈API (`getPlcy`) |
 | 한국장학재단 학자금지원정보(대학생) | 정부·지자체·재단·대학 장학금 약 2천 건, 월간 갱신 | 공공데이터포털 CSV 파일 ([15028252](https://www.data.go.kr/data/15028252/fileData.do)) |
+| 중소벤처기업부 기업마당 지원사업 공고 (선택, 기본 꺼짐) | 중앙부처·지자체·유관기관의 중소기업·소상공인 지원사업 공고, 매일 갱신 | 공공데이터포털 API ([15157820](https://www.data.go.kr/data/15157820/openapi.do), 활용신청 후 `BIZINFO_ENABLED=1`) |
+
+기업마당 공고는 이용조건이 출처표시·변경금지(제3유형)라서 공고명·신청기간·지원대상을 원문 그대로 보여 주고 다시 쓰지 않습니다.
 
 ## 도구
 
@@ -29,10 +32,11 @@
 | `find_benefits` | 내 조건으로 찾기. 조건이 맞는 것(조건 맞음)과 정보가 더 필요한 것(확인 필요)을 점수 순으로 보여 주고, 각 항목에 **맞는 이유**와 **확인할 것**을 붙입니다. |
 | `search_benefits` | 단어로 찾기 (예: "월세", "국가장학금"). 시도와 출처로 좁힐 수 있습니다. |
 | `get_benefit_detail` | id로 상세 보기: 지원 대상, 선정 기준, 지원 내용, 신청 방법, 서류, 링크. 정부24 항목은 키가 있으면 상세 API를 실시간으로 불러옵니다. |
+| `daily_digest` | 소상공인용 오늘의 새 공고 초안. 사업장 지역으로 최근 등록된 기업마당 공고를 마감 순으로 보여 주고, 자료가 없거나 오래되면 `BLOCKED`, 자동 판정이 안 되는 항목은 `[Needs human]`, 항목마다 출처 링크를 붙입니다. 보내기는 하지 않습니다. |
 | `data_status` | 어떤 데이터가 몇 건, 언제 기준인지, 샘플인지 알려 줍니다. |
 
 `find_benefits` 입력 (모두 선택, 모르면 비워 두기):
-`age`(만 나이), `sex`, `region`(시도), `district`(시군구), `median_income_percent`(가구 소득이 기준 중위소득의 몇 %), `annual_income_manwon`(본인 연소득, 만원), `scholarship_income_bracket`(학자금 지원구간 0~10), `student`(none/elementary/middle/high/university/graduate), `employment`(employee, job_seeker, self_employed, freelancer, startup, farmer 등), `household`(single_person, single_parent, multi_child, multicultural, homeless 등), `special`(disability, veteran, basic_livelihood, near_poor 등), `pregnancy`, `married`, `business`, `interests`(관심 단어), `sources`, `include_closed`, `strict`, `limit`, `offset`.
+`age`(만 나이), `sex`, `region`(시도), `district`(시군구), `median_income_percent`(가구 소득이 기준 중위소득의 몇 %), `annual_income_manwon`(본인 연소득, 만원), `scholarship_income_bracket`(학자금 지원구간 0~10), `student`(none/elementary/middle/high/university/graduate), `employment`(employee, job_seeker, self_employed, freelancer, startup, farmer 등), `household`(single_person, single_parent, multi_child, multicultural, homeless 등), `special`(disability, veteran, basic_livelihood, near_poor 등), `pregnancy`, `married`, `business`, `interests`(관심 단어), `sources`, `include_closed`, `strict`, `limit`, `offset`, `new_since_days`(최근 며칠 안에 등록된 공고만, 기업마당 공고에만 해당).
 
 ## 빠른 시작 (키 없이, 샘플 데이터)
 
@@ -120,11 +124,12 @@ node dist/src/cli.js --http --port 8787   # POST /mcp (Streamable HTTP, 상태 �
 | `DATA_GO_KR_SERVICE_KEY` | 공공데이터포털 키 (정부24). `GOV24_SERVICE_KEY`도 인식 |
 | `YOUTH_POLICY_API_KEY` | 온통청년 청년정책 키 |
 | `SCHOLARSHIP_CSV` | 장학금 CSV 경로 또는 URL |
+| `BIZINFO_ENABLED` | `1`이면 공공데이터포털 키로 기업마당 공고도 받음 (15157820 활용신청 후). 따로 받은 키는 `BIZINFO_SERVICE_KEY` |
 | `SUBSIDY_MCP_DATA_DIR` | 캐시 폴더 (기본 `~/.korea-benefits-mcp`) |
 | `SUBSIDY_MCP_REFRESH_DAYS` | 자동 갱신 주기 일수 (기본 7, 0이면 끔) |
 | `SUBSIDY_MCP_SAMPLE` | `0`이면 샘플 데이터를 쓰지 않음 |
 | `PORT` | HTTP 모드 포트 |
-| `GOV24_BASE_URL`, `YOUTH_API_URL` | API 주소 바꾸기 (테스트용) |
+| `GOV24_BASE_URL`, `YOUTH_API_URL`, `BIZINFO_URL` | API 주소 바꾸기 (테스트용) |
 
 ## 실제 데이터에서 확인한 것
 

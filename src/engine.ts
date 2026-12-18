@@ -113,6 +113,8 @@ export interface MatchOptions {
   includeClosed?: boolean;
   strict?: boolean;
   today?: string;
+  /** 이 날짜(YYYY-MM-DD) 이후 등록된 공고만. 등록일이 없는 항목은 뺀다 */
+  registeredSince?: string;
 }
 
 function keywordTokens(q?: string): string[] {
@@ -168,6 +170,8 @@ export function evaluate(b: Benefit, p: Profile, opts: MatchOptions = {}): Match
   let maybe = false;
   const e = b.eligibility;
   const { tags, answered } = profileTags(p);
+
+  if (opts.registeredSince && (!b.registeredAt || b.registeredAt < opts.registeredSince)) return undefined;
 
   // 신청 기간
   const status = applyStatus(b, today);

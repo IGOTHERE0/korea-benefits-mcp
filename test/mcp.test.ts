@@ -23,7 +23,7 @@ const textOf = (r: any) => r.content.map((c: any) => c.text).join("\n");
 test("MCP: 도구 목록과 호출", async () => {
   const client = await connect();
   const tools = (await client.listTools()).tools.map((t) => t.name).sort();
-  assert.deepEqual(tools, ["data_status", "find_benefits", "get_benefit_detail", "search_benefits"]);
+  assert.deepEqual(tools, ["daily_digest", "data_status", "find_benefits", "get_benefit_detail", "search_benefits"]);
 
   const found = textOf(await client.callTool({ name: "find_benefits", arguments: { age: 25, region: "서울", district: "강남구", employment: ["job_seeker"], median_income_percent: 45, household: ["single_person"], student: "none" } }));
   assert.match(found, /\[정부지원\]\[샘플\] 청년 월세 한시 지원/);
@@ -68,7 +68,7 @@ test("HTTP 모드: initialize 와 tools/list", async () => {
     const init = await post({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "0" } } });
     assert.equal(init.result.serverInfo.name, "korea-benefits-mcp");
     const list = await post({ jsonrpc: "2.0", id: 2, method: "tools/list", params: {} });
-    assert.equal(list.result.tools.length, 4);
+    assert.equal(list.result.tools.length, 5);
     const call = await post({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "search_benefits", arguments: { query: "월세" } } });
     assert.match(call.result.content[0].text, /청년 월세/);
     const health = await fetch(`http://localhost:${port}/healthz`).then((r) => r.text());

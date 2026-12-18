@@ -2,6 +2,7 @@ import type { CacheFile, SourceKey } from "./types.js";
 import { syncGov24 } from "./sources/gov24.js";
 import { syncYouth } from "./sources/youth.js";
 import { loadScholarship } from "./sources/scholarship.js";
+import { syncBizinfo } from "./sources/bizinfo.js";
 import { readCache, replaceSource, writeCache } from "./store.js";
 
 /** "학자금지원정보대학생_20261110.csv" → "2026-11-10" */
@@ -14,6 +15,8 @@ export interface SyncConfig {
   gov24Key?: string;
   youthKey?: string;
   scholarshipCsv?: string;
+  /** 기업마당 공고 키 (공공데이터포털 키, 15157820 활용신청 후) */
+  bizinfoKey?: string;
   only?: SourceKey[];
 }
 
@@ -22,6 +25,11 @@ export function configFromEnv(): SyncConfig {
     gov24Key: process.env.DATA_GO_KR_SERVICE_KEY || process.env.GOV24_SERVICE_KEY || undefined,
     youthKey: process.env.YOUTH_POLICY_API_KEY || undefined,
     scholarshipCsv: process.env.SCHOLARSHIP_CSV || undefined,
+    // 활용신청 전에는 같은 키로 불러도 실패만 하므로 BIZINFO_ENABLED=1 일 때만 공공데이터포털 키를 같이 쓴다
+    bizinfoKey:
+      process.env.BIZINFO_SERVICE_KEY ||
+      (process.env.BIZINFO_ENABLED === "1" ? process.env.DATA_GO_KR_SERVICE_KEY || process.env.GOV24_SERVICE_KEY : undefined) ||
+      undefined,
   };
 }
 
@@ -41,6 +49,7 @@ export async function syncAll(cfg: SyncConfig, log: (m: string) => void = () => 
     ["gov24", cfg.gov24Key, "DATA_GO_KR_SERVICE_KEY 없음", () => syncGov24(cfg.gov24Key!, log)],
     ["youth", cfg.youthKey, "YOUTH_POLICY_API_KEY 없음", () => syncYouth(cfg.youthKey!, log)],
     ["scholarship", cfg.scholarshipCsv, "SCHOLARSHIP_CSV 없음", () => loadScholarship(cfg.scholarshipCsv!)],
+    ["bizinfo", cfg.bizinfoKey, "BIZINFO_ENABLED=1 또는 BIZINFO_SERVICE_KEY 없음", () => syncBizinfo(cfg.bizinfoKey!, log)],
   ];
   // 출처들을 동시에 받고, 캐시에는 차례로 합친다
   const active = jobs.filter(([src, cred, why]) => {

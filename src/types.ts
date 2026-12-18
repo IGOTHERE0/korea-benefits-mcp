@@ -1,16 +1,22 @@
 /** 출처 구분 */
-export type SourceKey = "gov24" | "youth" | "scholarship";
+export type SourceKey = "gov24" | "youth" | "scholarship" | "bizinfo";
+
+/** 개인 대상 핵심 출처 (샘플로 채우는 대상) */
+export const CORE_SOURCES = ["gov24", "youth", "scholarship"] as const;
+export const ALL_SOURCES = ["gov24", "youth", "scholarship", "bizinfo"] as const;
 
 export const SOURCE_LABEL: Record<SourceKey, string> = {
   gov24: "정부24 공공서비스(보조금24)",
   youth: "온통청년 청년정책",
   scholarship: "한국장학재단 학자금지원정보",
+  bizinfo: "기업마당 지원사업 공고(중소벤처기업부)",
 };
 
 export const SOURCE_SHORT: Record<SourceKey, string> = {
   gov24: "정부지원",
   youth: "청년정책",
   scholarship: "장학금",
+  bizinfo: "기업공고",
 };
 
 /**
@@ -89,6 +95,8 @@ export interface Benefit {
   keywords: string[];
   views?: number;
   updatedAt?: string;
+  /** 공고 등록일 YYYY-MM-DD (기업마당). 새 공고 찾기에 씀 */
+  registeredAt?: string;
   eligibility: Eligibility;
   /** 상세 보기용 추가 항목 (한국어 라벨 → 값) */
   details: Record<string, string>;

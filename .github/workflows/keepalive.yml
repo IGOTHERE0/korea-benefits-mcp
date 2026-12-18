@@ -1,0 +1,15 @@
+# Render 무료 플랜은 15분 동안 요청이 없으면 잠든다.
+# 잠들면 첫 요청이 50초쯤 걸리므로 10분마다 깨워 둔다.
+# 공개 저장소에서는 Actions가 무료다. 60일 동안 커밋이 없으면 GitHub가 예약 실행을 멈추니 그때는 Actions 탭에서 다시 켠다.
+name: keepalive
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: ping
+        run: curl -fsS -m 90 --retry 2 https://korea-benefits-mcp.onrender.com/healthz

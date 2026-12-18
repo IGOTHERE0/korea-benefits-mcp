@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.IGOTHERE0/korea-benefits-mcp",
+  "title": "Korea Benefits Finder (지원금 찾기)",
+  "description": "Find Korean government benefits, youth policies and scholarships that match your situation.",
+  "repository": {
+    "url": "https://github.com/IGOTHERE0/korea-benefits-mcp",
+    "source": "github"
+  },
+  "websiteUrl": "https://korea-benefits-mcp.onrender.com",
+  "version": "0.1.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://korea-benefits-mcp.onrender.com/mcp"
+    }
+  ]
+}

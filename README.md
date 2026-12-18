@@ -2,6 +2,18 @@
 
 나이, 사는 곳, 소득, 가구 형태, 학생·취업 상태를 말하면 **받을 수 있을 만한 정부 지원금, 청년정책, 대학 장학금**을 한 번에 찾아 주는 MCP 서버입니다. Claude Desktop, Claude Code 같은 MCP 클라이언트에 붙여서 "서울 사는 25살 취준생인데 받을 수 있는 거 있어?"처럼 물어보면 됩니다.
 
+## 바로 쓰기 (설치·키 필요 없음)
+
+공개 서버 주소: **`https://korea-benefits-mcp.onrender.com/mcp`**
+
+- **Claude (웹·앱)**: 설정 > 커넥터 > 사용자 지정 커넥터 추가 → 위 주소 붙여 넣기
+- **Claude Code**: `claude mcp add --transport http benefits https://korea-benefits-mcp.onrender.com/mcp`
+- **그 밖의 MCP 클라이언트**: Streamable HTTP 주소로 위 주소를 넣으세요.
+
+연결한 뒤 "서울 관악구 사는 27살 취준생이고 혼자 월세 살아. 받을 수 있는 지원금 찾아줘"처럼 물어보면 됩니다. 입력한 조건은 저장하지 않으며, 서버 코드는 이 저장소에 전부 공개되어 있습니다. 데이터는 하루 한 번 새로 받습니다.
+
+## 데이터
+
 | 출처 | 내용 | 받는 방법 |
 | --- | --- | --- |
 | 행정안전부 대한민국 공공서비스(혜택) 정보 (정부24·보조금24) | 중앙부처·지자체 지원 서비스 약 1만 건과 구조화된 자격 조건 | 공공데이터포털 API ([15113968](https://www.data.go.kr/data/15113968/openapi.do)) |
@@ -25,7 +37,7 @@
 ```bash
 npm install
 npm run build
-npm test            # 12개 테스트
+npm test
 node dist/src/cli.js   # stdio MCP 서버
 ```
 
@@ -112,9 +124,9 @@ node dist/src/cli.js --http --port 8787   # POST /mcp (Streamable HTTP, 상태 �
 | `PORT` | HTTP 모드 포트 |
 | `GOV24_BASE_URL`, `YOUTH_API_URL` | API 주소 바꾸기 (테스트용) |
 
-## 실제 키로 처음 돌릴 때 확인할 것
+## 실제 데이터에서 확인한 것
 
-키 없이 만든 버전이라 아래는 실제 응답으로 한 번 확인이 필요합니다. 어긋나면 `src/sources/*.ts`의 정규화 함수만 고치면 됩니다.
+원자료 형식이 바뀌면 `src/sources/*.ts`의 정규화 함수만 고치면 됩니다.
 
 정부24는 실제 키로 확인했습니다 (2026-12-17, 10,858건, 전체 받기 약 1분): 조건 코드는 `"Y"`/`null`이고, 제한이 없으면 그 묶음의 코드를 모두 `Y`로 채우면서 "해당사항없음"(`JA0322`, `JA0410`)도 `Y`로 둡니다. 나이 제한이 없으면 `0~120`처럼 들어옵니다. `소관기관유형`은 `시군구`, `광역시도`, `교육청`, `지방출자_출연기관`, `지방공기업`, `중앙행정기관`, `공공기관`이고, 앞의 다섯은 그 지역 주민 대상으로 봅니다(10,858건 중 9,207건 지역 판정, 6건만 미판정). 2026년 자료에는 `전남광주통합특별시`가 나오며 "광주", "전남"으로 입력해도 맞도록 같은 곳으로 봅니다. `신청기한`은 자유 텍스트라 "시작~끝" 모양의 기간만 날짜로 씁니다.
 
@@ -138,3 +150,17 @@ src/
 sample/               원자료 모양의 가상 샘플
 test/                 판정, MCP, HTTP, sync(가짜 API 서버) 테스트
 ```
+
+## English
+
+**korea-benefits-mcp** is an MCP server that finds Korean government benefits (Gov24 / 보조금24, about 10,000 services), youth policies (온통청년, about 4,000) and university scholarships (Korea Student Aid Foundation, about 2,000) that match a person's age, region, income, household and student or job status. Each result explains why it matches and what still needs checking. Output is in Korean.
+
+- Hosted endpoint (no key, no install): `https://korea-benefits-mcp.onrender.com/mcp` (Streamable HTTP)
+- Tools: `find_benefits`, `search_benefits`, `get_benefit_detail`, `data_status`
+- Self-host: `npm install && npm run build && node dist/src/cli.js` (stdio) or `--http`. Real data needs a data.go.kr key and an 온통청년 key (see above).
+
+Unofficial project using public data from data.go.kr and youthcenter.go.kr. Always confirm final eligibility with the issuing agency.
+
+## 라이선스
+
+코드는 MIT. 데이터는 공공데이터포털(행정안전부, 한국장학재단)과 온통청년(한국고용정보원)의 공개 데이터이며 각 이용 조건을 따릅니다.

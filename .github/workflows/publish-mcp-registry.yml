@@ -1,0 +1,20 @@
+# 공식 MCP Registry(registry.modelcontextprotocol.io)에 server.json을 올린다.
+# Actions 탭에서 수동 실행하거나, server.json의 version을 올린 뒤 실행한다.
+name: publish-mcp-registry
+on:
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: install mcp-publisher
+        run: |
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
+      - name: login (GitHub OIDC)
+        run: ./mcp-publisher login github-oidc
+      - name: publish
+        run: ./mcp-publisher publish

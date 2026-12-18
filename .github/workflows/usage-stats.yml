@@ -1,0 +1,43 @@
+# 매일 00:20(KST) 서버의 /stats(익명 날짜별 횟수)를 받아 stats 브랜치의 usage.json에 쌓는다.
+# 서버 메모리는 재시작하면 비므로, 같은 날짜는 더 큰 값을 남긴다.
+name: usage-stats
+on:
+  schedule:
+    - cron: "20 15 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: fetch and merge
+        run: |
+          git config user.name "usage-bot"
+          git config user.email "usage-bot@users.noreply.github.com"
+          if git ls-remote --exit-code origin stats >/dev/null; then
+            git checkout stats
+          else
+            git checkout --orphan stats && git rm -rf . >/dev/null && echo '{}' > usage.json
+          fi
+          curl -fsS -m 90 --retry 2 https://korea-benefits-mcp.onrender.com/stats > /tmp/now.json
+          node -e '
+            const fs = require("fs");
+            const all = JSON.parse(fs.readFileSync("usage.json", "utf8") || "{}");
+            const now = JSON.parse(fs.readFileSync("/tmp/now.json", "utf8")).days;
+            const maxMerge = (a = {}, b = {}) => { const o = { ...a }; for (const k in b) o[k] = Math.max(o[k] ?? 0, b[k]); return o; };
+            for (const [d, v] of Object.entries(now)) {
+              const old = all[d] ?? { sessions: 0, calls: {}, clients: {} };
+              all[d] = { sessions: Math.max(old.sessions, v.sessions), calls: maxMerge(old.calls, v.calls), clients: maxMerge(old.clients, v.clients) };
+            }
+            const sorted = Object.fromEntries(Object.entries(all).sort());
+            fs.writeFileSync("usage.json", JSON.stringify(sorted, null, 1) + "\n");
+            const total = Object.values(sorted).reduce((s, x) => s + x.sessions, 0);
+            console.log("days", Object.keys(sorted).length, "sessions total", total);
+          '
+          git add usage.json
+          git commit -m "사용량 $(date -u +%F)" || echo "no change"
+          git push origin stats

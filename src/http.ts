@@ -1,4 +1,5 @@
 import { createServer as createHttpServer, IncomingMessage, ServerResponse } from "node:http";
+import { recordRpc, usageSnapshot } from "./usage.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { createServer, DataHolder, VERSION } from "./server.js";
 import { configFromEnv, syncAll } from "./sync.js";
@@ -86,7 +87,7 @@ async function landing(req: IncomingMessage, holder: DataHolder): Promise<string
 <h2>연결하는 법</h2><p>MCP 서버 주소: <code>${esc(base)}/mcp</code></p>
 <p>Claude에서는 설정 &gt; 커넥터 &gt; 사용자 지정 커넥터 추가에 위 주소를 넣으세요. Claude Code에서는 <code>claude mcp add --transport http benefits ${esc(base)}/mcp</code></p>
 <h2>데이터</h2><ul>${rows}</ul>
-<p><small>공공데이터포털(행정안전부, 한국장학재단)과 온통청년(한국고용정보원)의 공개 데이터를 사용한 비공식 서비스입니다. 결과는 자동 판정이므로 최종 자격과 신청 기간은 각 기관 공고에서 확인하세요. 입력한 조건은 저장하지 않습니다. v${VERSION}</small></p>
+<p><small>공공데이터포털(행정안전부, 한국장학재단)과 온통청년(한국고용정보원)의 공개 데이터를 사용한 비공식 서비스입니다. 결과는 자동 판정이므로 최종 자격과 신청 기간은 각 기관 공고에서 확인하세요. 입력한 조건은 저장하지 않습니다(날짜별 사용 횟수만 익명으로 셉니다). v${VERSION}</small></p>
 </body></html>`;
 }
 
@@ -94,6 +95,10 @@ export function startHttp(holder: DataHolder, port: number, log: Log) {
   const allow = rateLimiter(Number(process.env.RATE_LIMIT_PER_MIN ?? "60"));
   const http = createHttpServer(async (req: IncomingMessage, res: ServerResponse) => {
     const url = new URL(req.url ?? "/", "http://localhost");
+    if (url.pathname === "/stats" && req.method === "GET") {
+      res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" }).end(JSON.stringify(usageSnapshot()));
+      return;
+    }
     if (url.pathname === "/healthz") {
       res.writeHead(200, { "content-type": "text/plain" }).end("ok");
       return;
@@ -130,6 +135,7 @@ export function startHttp(holder: DataHolder, port: number, log: Log) {
         chunks.push(ch as Buffer);
       }
       const body = JSON.parse(Buffer.concat(chunks).toString("utf8") || "null");
+      recordRpc(body);
       // 상태 없는 모드: 요청마다 서버와 전송 계층을 새로 만든다 (데이터는 공유)
       const server = createServer(holder);
       const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });

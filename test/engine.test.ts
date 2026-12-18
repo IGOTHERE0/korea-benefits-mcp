@@ -266,3 +266,13 @@ test("지자체 사업인데 지역 코드가 전국인 청년정책: 다른 지
   assert.equal(ev2(b, { age: 23, sido: "서울" })?.verdict, "maybe");
   assert.notEqual(ev2(b, { age: 23, sido: "세종" }, { strict: true }), undefined);
 });
+test("익명 사용량: 연결과 도구 호출만 센다", async () => {
+  const { recordRpc, usageSnapshot } = await import("../src/usage.js");
+  recordRpc({ jsonrpc: "2.0", id: 1, method: "initialize", params: { clientInfo: { name: "claude-ai" } } });
+  recordRpc([{ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "find_benefits", arguments: { age: 30 } } }]);
+  const days = Object.values(usageSnapshot().days) as any[];
+  const d = days[days.length - 1];
+  assert.equal(d.sessions, 1);
+  assert.equal(d.clients["claude-ai"], 1);
+  assert.equal(d.calls.find_benefits, 1);
+});

@@ -62,7 +62,7 @@ export function createServer(holder = new DataHolder()): McpServer {
         median_income_percent: z.number().min(0).max(1000).optional().describe("가구 소득이 기준 중위소득의 몇 %인지 (예: 80)"),
         annual_income_manwon: z.number().min(0).optional().describe("본인 연소득(만원). 청년정책 소득 조건 판정에 씀"),
         scholarship_income_bracket: z.number().int().min(0).max(10).optional().describe("한국장학재단 학자금 지원구간 (0~10)"),
-        student: z.enum(["none", "elementary", "middle", "high", "university", "graduate"]).optional().describe("학생 여부와 학교급. 학생이 아니면 none"),
+        student: z.enum(["none", "elementary", "middle", "high", "university", "university_leave", "graduate"]).optional().describe("학생 여부와 학교급. 학생이 아니면 none, 대학 휴학 중이면 university_leave"),
         employment: z
           .array(z.enum(["employee", "job_seeker", "self_employed", "freelancer", "day_worker", "short_term", "startup", "farmer", "fisher", "livestock", "forestry", "sme_worker"]))
           .optional()
@@ -72,16 +72,16 @@ export function createServer(holder = new DataHolder()): McpServer {
           .optional()
           .describe("가구 형태. 1인가구 single_person, 한부모·조손 single_parent, 다자녀 multi_child, 무주택 homeless 등. 해당 없으면 빈 배열"),
         special: z
-          .array(z.enum(["disability", "veteran", "illness", "basic_livelihood", "near_poor", "military"]))
+          .array(z.enum(["disability", "veteran", "illness", "basic_livelihood", "near_poor", "military", "foreigner"]))
           .optional()
-          .describe("장애, 보훈, 질환, 기초생활수급, 차상위, 군인 등. 해당 없으면 빈 배열"),
+          .describe("장애, 보훈, 질환, 기초생활수급, 차상위, 군인, 외국인(foreigner) 등. 해당 없으면 빈 배열"),
         pregnancy: z.enum(["none", "preparing", "pregnant", "birth"]).optional().describe("임신·출산 상태 (birth는 출산·입양 직후)"),
         married: z.boolean().optional(),
         business: z.enum(["none", "preparing", "operating", "closing"]).optional().describe("사업 상태. 소상공인·창업 지원을 찾을 때"),
         interests: z.string().optional().describe("관심 분야 단어. 예: 주거 월세, 취업, 교통비"),
         sources: z.array(sourceEnum).optional().describe("찾을 출처. 비우면 전부"),
         include_closed: z.boolean().optional().describe("마감된 것도 포함"),
-        strict: z.boolean().optional().describe("true면 확인 필요 항목은 빼고 조건이 맞는 것만"),
+        strict: z.boolean().optional().describe("true면 확인 필요 항목(지역·대상 미확인 포함)은 모두 빼고 조건이 확실히 맞는 것만"),
         limit: z.number().int().min(1).max(50).optional().describe("보여 줄 개수 (기본 15)"),
         offset: z.number().int().min(0).optional().describe("건너뛸 개수 (다음 쪽 보기)"),
       },

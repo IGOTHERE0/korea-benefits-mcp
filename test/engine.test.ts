@@ -221,3 +221,39 @@ test("청년정책: 지역 코드 이름을 자료에서 배워 시군구로 판
   assert.equal(gangnam.length, 0, "은평구 사업은 강남구 주민에게 안 나와야 함");
   assert.equal(normalizeYouth(raw[2], m).region.sigungu.length, 0);
 });
+
+// 2026-12-18 실사용 피드백: strict, 제목 대상, 휴학생
+import { evaluate as ev2 } from "../src/engine.js";
+const mk = (o: any): any => ({
+  id: o.id ?? "t:1", source: o.source ?? "gov24", title: o.title, summary: "", support: "", target: "", category: "", keywords: [],
+  provider: "", region: o.region ?? { scope: "national", sido: [], sigungu: [] }, alwaysOpen: true,
+  eligibility: { groups: o.groups ?? [], businessOnly: false, notes: o.notes ?? [] },
+});
+test("strict은 확인 필요(지역 미확인)를 뺀다", () => {
+  const b = mk({ title: "(광양시)대학생 장학금", region: { scope: "local", sido: ["전라남도"], sigungu: ["광양시"] } });
+  const p: Profile = { age: 23, student: "university" };
+  assert.equal(ev2(b, p, { strict: true }), undefined);
+  assert.equal(ev2(b, p)?.verdict, "maybe");
+});
+test("제목이 장애인 사업이면 구직자 코드가 있어도 장애 없는 사람은 뺀다", () => {
+  const b = mk({ title: "중증장애인직업재활 지원(훈련수당)", groups: [{ label: "대상 특성", anyOf: ["occ:job_seeker", "special:disability"] }] });
+  assert.equal(ev2(b, { occupations: ["job_seeker"], special: [] }), undefined);
+  assert.equal(ev2(b, { occupations: ["job_seeker"] })?.verdict, "maybe");
+  assert.equal(ev2(b, { occupations: ["job_seeker"], special: ["disability"] })?.verdict, "match");
+});
+test("재직자·외국인 사업은 해당 없는 사람에게 조건 맞음이 아니다", () => {
+  const sme = mk({ title: "중소기업 재직자 분할상환약정제도", groups: [{ label: "대상 특성", anyOf: ["student:university", "occ:job_seeker"] }] });
+  assert.equal(ev2(sme, { occupations: ["job_seeker"], student: "university" }), undefined);
+  const fr = mk({ title: "외국인유학생 장학생 선발", groups: [{ label: "대상 특성", anyOf: ["student:university"] }] });
+  assert.equal(ev2(fr, { student: "university" })?.verdict, "maybe");
+  assert.equal(ev2(fr, { student: "university" }, { strict: true }), undefined);
+});
+test("휴학생: 재학생 참여 제한", () => {
+  const a = mk({ title: "k-뉴딜 아카데미", notes: ["참여 제한: 「고등교육법」에 따른 대학(원) 재학생"] });
+  const r = ev2(a, { student: "university_leave" });
+  assert.equal(r?.verdict, "maybe");
+  assert.ok(r?.checks.some((c) => c.includes("휴학생")));
+  const b2 = mk({ title: "익산형 뉴딜일자리", notes: ["참여 제한: 다. 대학교에 재학 중인 자 (휴학생 포함)"] });
+  assert.equal(ev2(b2, { student: "university_leave" }), undefined);
+  assert.equal(ev2(b2, { student: "university" }, { strict: true }), undefined);
+});

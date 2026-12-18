@@ -111,7 +111,7 @@ export interface CacheFile {
   benefits: Benefit[];
 }
 
-export type StudentLevel = "none" | "elementary" | "middle" | "high" | "university" | "graduate";
+export type StudentLevel = "none" | "elementary" | "middle" | "high" | "university" | "university_leave" | "graduate";
 
 export interface Profile {
   age?: number;

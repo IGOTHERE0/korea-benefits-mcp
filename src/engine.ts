@@ -3,12 +3,12 @@ import { normalizeSido, sameSido } from "./regions.js";
 import { todayKST } from "./util.js";
 
 export const TAG_LABEL: Record<string, string> = {
-  "student:elementary": "초등학생", "student:middle": "중학생", "student:high": "고등학생", "student:university": "대학생", "student:graduate": "대학원생",
+  "student:elementary": "초등학생", "student:middle": "중학생", "student:high": "고등학생", "student:university": "대학생", "student:on_leave": "대학 휴학생", "student:university_leave": "대학 휴학생", "student:graduate": "대학원생",
   "occ:employee": "재직자", "occ:job_seeker": "구직자·미취업자", "occ:self_employed": "자영업자", "occ:freelancer": "프리랜서",
   "occ:day_worker": "일용근로자", "occ:short_term": "단기근로자", "occ:startup": "(예비)창업자", "occ:farmer": "농업인",
   "occ:fisher": "어업인", "occ:livestock": "축산인", "occ:forestry": "임업인", "occ:sme_worker": "중소기업 재직",
   "special:disability": "장애인", "special:veteran": "국가보훈대상자", "special:illness": "질병·질환자", "special:basic_livelihood": "기초생활수급자",
-  "special:near_poor": "차상위계층", "special:military": "군인", "special:regional_talent": "지역인재",
+  "special:near_poor": "차상위계층", "special:military": "군인", "special:foreigner": "외국인", "special:regional_talent": "지역인재",
   "family:multicultural": "다문화가족", "family:north_korean_defector": "북한이탈주민", "family:single_parent": "한부모·조손가구",
   "family:single_person": "1인가구", "family:multi_child": "다자녀가구", "family:homeless": "무주택세대", "family:new_resident": "신규전입",
   "family:extended_family": "확대가족", "preg:preparing": "예비부모·난임", "preg:pregnant": "임산부", "preg:birth": "출산·입양",
@@ -23,7 +23,10 @@ export function profileTags(p: Profile): { tags: Set<string>; answered: Set<stri
   const answered = new Set<string>();
   if (p.student) {
     answered.add("student");
-    if (p.student !== "none") tags.add(`student:${p.student}`);
+    if (p.student === "university_leave") {
+      tags.add("student:university");
+      tags.add("student:on_leave");
+    } else if (p.student !== "none") tags.add(`student:${p.student}`);
   }
   if (p.occupations) {
     answered.add("occ");
@@ -131,6 +134,31 @@ function keywordScore(b: Benefit, tokens: string[]): number {
   return s;
 }
 
+
+/**
+ * 제목만 봐도 대상이 정해지는 사업. 원자료의 대상 특성 코드가 넓게 찍혀 있어도
+ * (예: 중증장애인 훈련수당에 '구직자' 코드) 제목의 대상을 따른다.
+ */
+const TITLE_TRAITS: { re: RegExp; not?: RegExp; dim: string; anyOf: string[]; label: string }[] = [
+  {
+    re: /장애인|장애아|장애학생|발달장애|중증장애|장애청년/,
+    not: /가족|부모|보호자|자녀|고용|사업주|기업|활동지원사|주차|비장애|편의/,
+    dim: "special",
+    anyOf: ["special:disability"],
+    label: "장애인",
+  },
+  { re: /외국인/, not: /고용|사업주|기업|관광/, dim: "special", anyOf: ["special:foreigner"], label: "외국인" },
+  {
+    re: /재직자|재직\s*청년|재직\s*중인|직장인|근로자/,
+    not: /사업주|기업 ?지원|고용주|구직|미취업|채용/,
+    dim: "occ",
+    anyOf: ["occ:employee", "occ:sme_worker", "occ:day_worker", "occ:short_term", "occ:freelancer"],
+    label: "재직자·근로자",
+  },
+];
+
+const UNIV_ENROLLED = /대학(?:교|\(원\)|원)?[^\n]{0,15}재학/;
+
 /** 한 항목을 프로필로 판정. 확실히 안 되면 undefined(제외) */
 export function evaluate(b: Benefit, p: Profile, opts: MatchOptions = {}): MatchResult | undefined {
   const today = opts.today ?? todayKST();
@@ -179,6 +207,7 @@ export function evaluate(b: Benefit, p: Profile, opts: MatchOptions = {}): Match
     }
   } else if (b.region.scope === "unknown" && b.region.text) {
     checks.push(`지역 조건 확인: ${b.region.text}`);
+    maybe = true;
   }
 
   // 나이
@@ -274,6 +303,36 @@ export function evaluate(b: Benefit, p: Profile, opts: MatchOptions = {}): Match
     score -= 4;
   }
 
+  // 제목으로 정해지는 대상 (장애인, 외국인, 재직자)
+  for (const t of TITLE_TRAITS) {
+    if (!t.re.test(b.title) || (t.not && t.not.test(b.title))) continue;
+    if (t.anyOf.some((x) => tags.has(x))) continue;
+    if (answered.has(t.dim)) return undefined;
+    checks.push(`${t.label} 대상 사업`);
+    maybe = true;
+    score -= 3;
+  }
+
+  if (b.source === "scholarship" && tags.has("student:on_leave")) {
+    checks.push("휴학 중에는 신청할 수 없는 장학금이 많습니다. 복학 학기 신청 가능 여부를 확인하세요");
+  }
+
+  // 참여 제한에 대학 재학생이 들어 있는 경우 (예: 대학 재학생 참여 제한)
+  if (tags.has("student:university")) {
+    const restrict = e.notes.find((n) => n.startsWith("참여 제한") && UNIV_ENROLLED.test(n));
+    if (restrict) {
+      const leaveListed = /휴학/.test(restrict);
+      if (tags.has("student:on_leave")) {
+        if (leaveListed) return undefined;
+        checks.push("대학 재학생은 참여 제한: 휴학생은 해당하지 않을 수 있으니 확인하세요");
+      } else {
+        if (opts.strict) return undefined;
+        checks.push("대학 재학생은 참여 제한 (졸업예정자 예외 등은 원문 확인)");
+      }
+      maybe = true;
+    }
+  }
+
   // 관심 키워드
   const tokens = keywordTokens(p.keywords);
   if (tokens.length) {
@@ -286,7 +345,10 @@ export function evaluate(b: Benefit, p: Profile, opts: MatchOptions = {}): Match
 
   for (const n of e.notes) checks.push(n);
   score += Math.log10((b.views ?? 0) + 1) * 0.3;
-  if (maybe) score -= 2;
+  if (maybe) {
+    if (opts.strict) return undefined;
+    score -= 2;
+  }
   return { benefit: b, verdict: maybe ? "maybe" : "match", score, status, reasons, checks };
 }
 

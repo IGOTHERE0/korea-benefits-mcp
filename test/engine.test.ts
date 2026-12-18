@@ -287,3 +287,13 @@ test("웹 입력: 모르는 값은 버리고 빈 체크 목록은 '답함'으로
   assert.equal(p.special, undefined);
   assert.equal(p.married, undefined);
 });
+test("웹 새 사용자: 링크 from 값별로 센다", async () => {
+  const { recordWeb, usageSnapshot } = await import("../src/usage.js");
+  recordWeb(true, "shorts1");
+  recordWeb(false, "shorts1");
+  recordWeb(true, "<x>");
+  const days = Object.values(usageSnapshot().days) as any[];
+  const d = days[days.length - 1];
+  assert.equal(d.webFrom.shorts1, 1);
+  assert.equal(d.webFrom.x, 1);
+});

@@ -118,7 +118,7 @@ function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 function body(off){const d=new FormData(f),o={offset:off};for(const k of ['age','sex','region','district','annual_income_manwon','median_income_percent','student','interests']){const v=d.get(k);if(v)o[k]=v}
 const m=d.get('married');if(m)o.married=m==='true';
 for(const k of ['employment','household','special']){const v=d.getAll(k);if(v.length||d.get(k+'_none'))o[k]=v}
-o.strict=!!d.get('strict');if(!localStorage.getItem('kbm_seen')){o.first=true}return o}
+o.strict=!!d.get('strict');if(!localStorage.getItem('kbm_seen')){o.first=true}const fr=new URLSearchParams(location.search).get('from');if(fr)o.from=fr;return o}
 async function go(off){const o=body(off);if(!off){out.textContent='찾는 중…'}
 const r=await fetch('/api/find',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o)});
 if(!r.ok){out.textContent=r.status===429?'요청이 너무 많아요. 잠시 뒤 다시 해 주세요.':'지금은 찾을 수 없어요. 잠시 뒤 다시 해 주세요.';return}

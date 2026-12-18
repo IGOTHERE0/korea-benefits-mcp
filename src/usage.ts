@@ -11,6 +11,8 @@ interface Day {
   /** 웹 화면 검색 수, 그중 그 브라우저의 첫 검색 수(= 새 사용자) */
   webSearches?: number;
   webNewUsers?: number;
+  /** 링크의 ?from= 값별 새 사용자 수 (예: 쇼츠 고정 댓글 링크) */
+  webFrom?: Record<string, number>;
   calls: Record<string, number>;
   clients: Record<string, number>;
 }
@@ -57,8 +59,12 @@ export function usageSnapshot() {
 }
 
 /** 웹 화면 검색. first = 이 브라우저에서 처음 찾는 것 (브라우저에 표시만 남기고 서버는 번호를 받지 않는다) */
-export function recordWeb(first: boolean) {
+export function recordWeb(first: boolean, from?: unknown) {
   const d = day();
   d.webSearches = (d.webSearches ?? 0) + 1;
-  if (first) d.webNewUsers = (d.webNewUsers ?? 0) + 1;
+  if (first) {
+    d.webNewUsers = (d.webNewUsers ?? 0) + 1;
+    const f = typeof from === "string" ? from.replace(/[^\w-]/g, "").slice(0, 20) : "";
+    if (f) bump((d.webFrom ??= {}), f);
+  }
 }

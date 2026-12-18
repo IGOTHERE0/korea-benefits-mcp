@@ -138,7 +138,7 @@ export function startHttp(holder: DataHolder, port: number, log: Log) {
           res.writeHead(503).end();
           return;
         }
-        recordWeb(a?.first === true);
+        recordWeb(a?.first === true, a?.from);
         res.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }).end(JSON.stringify(webFind(data, a ?? {})));
       } catch (e) {
         log(`웹 찾기 오류: ${(e as Error).message}`);

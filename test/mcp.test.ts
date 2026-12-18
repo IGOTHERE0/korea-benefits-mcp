@@ -1,0 +1,96 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { createServer, DataHolder } from "../src/server.js";
+import { buildSampleCache, PACKAGE_ROOT } from "../src/store.js";
+
+async function connect() {
+  process.env.SUBSIDY_MCP_DATA_DIR = await mkdtemp(join(tmpdir(), "kbm-"));
+  delete process.env.DATA_GO_KR_SERVICE_KEY;
+  const server = createServer(new DataHolder(() => buildSampleCache()));
+  const [a, b] = InMemoryTransport.createLinkedPair();
+  const client = new Client({ name: "test", version: "0" });
+  await Promise.all([server.connect(a), client.connect(b)]);
+  return client;
+}
+const textOf = (r: any) => r.content.map((c: any) => c.text).join("\n");
+
+test("MCP: 도구 목록과 호출", async () => {
+  const client = await connect();
+  const tools = (await client.listTools()).tools.map((t) => t.name).sort();
+  assert.deepEqual(tools, ["data_status", "find_benefits", "get_benefit_detail", "search_benefits"]);
+
+  const found = textOf(await client.callTool({ name: "find_benefits", arguments: { age: 25, region: "서울", district: "강남구", employment: ["job_seeker"], median_income_percent: 45, household: ["single_person"], student: "none" } }));
+  assert.match(found, /\[정부지원\]\[샘플\] 청년 월세 한시 지원/);
+  assert.match(found, /샘플 데이터가 섞여 있습니다/);
+  assert.match(found, /최종 자격과 신청 기간은/);
+
+  const search = textOf(await client.callTool({ name: "search_benefits", arguments: { query: "장학금", sources: ["scholarship"], limit: 2 } }));
+  assert.match(search, /1~2번째/);
+
+  const detail = textOf(await client.callTool({ name: "get_benefit_detail", arguments: { id: "youth:SAMPLEY0004" } }));
+  assert.match(detail, /# 대학생 학자금 이자 지원/);
+  assert.match(detail, /학력: 대학생, 대학원생 중 하나/);
+
+  const missing = await client.callTool({ name: "get_benefit_detail", arguments: { id: "gov24:NOPE" } });
+  assert.equal(missing.isError, true);
+
+  const bad = await client.callTool({ name: "find_benefits", arguments: { age: -3 } });
+  assert.equal(bad.isError, true);
+
+  const status = textOf(await client.callTool({ name: "data_status", arguments: {} }));
+  assert.match(status, /공공데이터포털 키 없음/);
+});
+
+test("HTTP 모드: initialize 와 tools/list", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "kbm-"));
+  const port = 18000 + Math.floor(Math.random() * 2000);
+  const child = spawn(process.execPath, [join(PACKAGE_ROOT, "dist", "src", "cli.js"), "--http", "--port", String(port)], {
+    env: { ...process.env, SUBSIDY_MCP_DATA_DIR: dir, DATA_GO_KR_SERVICE_KEY: "", YOUTH_POLICY_API_KEY: "" },
+    stdio: ["ignore", "ignore", "pipe"],
+  });
+  try {
+    await new Promise<void>((res, rej) => {
+      const t = setTimeout(() => rej(new Error("서버가 뜨지 않음")), 10000);
+      child.stderr!.on("data", (d) => String(d).includes("HTTP 모드") && (clearTimeout(t), res()));
+    });
+    const post = (body: unknown) =>
+      fetch(`http://localhost:${port}/mcp`, {
+        method: "POST",
+        headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+        body: JSON.stringify(body),
+      }).then((r) => r.json() as Promise<any>);
+    const init = await post({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "0" } } });
+    assert.equal(init.result.serverInfo.name, "korea-benefits-mcp");
+    const list = await post({ jsonrpc: "2.0", id: 2, method: "tools/list", params: {} });
+    assert.equal(list.result.tools.length, 4);
+    const call = await post({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "search_benefits", arguments: { query: "월세" } } });
+    assert.match(call.result.content[0].text, /청년 월세/);
+    const health = await fetch(`http://localhost:${port}/healthz`).then((r) => r.text());
+    assert.equal(health, "ok");
+    const page = await fetch(`http://localhost:${port}/`).then((r) => r.text());
+    assert.match(page, /\/mcp<\/code>/);
+  } finally {
+    child.kill();
+  }
+});
+
+test("요청 제한", async () => {
+  const { rateLimiter } = await import("../src/http.js");
+  const allow = rateLimiter(3);
+  assert.deepEqual([allow("a"), allow("a"), allow("a"), allow("a"), allow("b")], [true, true, true, false, true]);
+});
+
+test("데이터가 없으면 준비 중이라고 답한다", async () => {
+  const server = createServer(new DataHolder(async () => ({ version: 1, generatedAt: "", sources: {}, benefits: [] })));
+  const [a, b] = InMemoryTransport.createLinkedPair();
+  const client = new Client({ name: "t", version: "0" });
+  await Promise.all([server.connect(a), client.connect(b)]);
+  const r = textOf(await client.callTool({ name: "search_benefits", arguments: { query: "월세" } }));
+  assert.match(r, /준비하는 중/);
+});

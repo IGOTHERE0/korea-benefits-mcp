@@ -1,0 +1,42 @@
+{
+  "name": "korea-benefits-mcp",
+  "version": "0.1.0",
+  "description": "조건(나이·지역·소득·가구·학생 여부)으로 정부 지원금, 청년정책, 장학금을 찾아 주는 MCP 서버",
+  "main": "dist/src/cli.js",
+  "scripts": {
+    "build": "tsc && chmod +x dist/src/cli.js",
+    "start": "node dist/src/cli.js",
+    "test": "npm run build && node --test dist/test/*.test.js",
+    "sync": "node dist/src/cli.js sync",
+    "status": "node dist/src/cli.js status"
+  },
+  "keywords": [
+    "mcp",
+    "정부지원금",
+    "청년정책",
+    "장학금",
+    "보조금24",
+    "온통청년"
+  ],
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
+  },
+  "type": "module",
+  "bin": {
+    "korea-benefits-mcp": "dist/src/cli.js"
+  },
+  "files": [
+    "dist/src",
+    "sample",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
+}

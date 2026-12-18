@@ -1,0 +1,19 @@
+# Render 블루프린트: 대시보드 > New > Blueprint 에서 이 저장소를 고르면 아래대로 만들어진다
+services:
+  - type: web
+    name: korea-benefits-mcp
+    runtime: docker
+    plan: free
+    region: singapore        # 한국에서 가장 가까운 Render 지역
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: DATA_GO_KR_SERVICE_KEY   # 공공데이터포털 키 (처음 만들 때 입력)
+        sync: false
+      - key: YOUTH_POLICY_API_KEY     # 온통청년 키 (처음 만들 때 입력)
+        sync: false
+      - key: SUBSIDY_MCP_SYNC_INTERVAL_HOURS
+        value: "24"
+      - key: RATE_LIMIT_PER_MIN
+        value: "60"

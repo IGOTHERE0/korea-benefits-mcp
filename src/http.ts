@@ -1,0 +1,150 @@
+import { createServer as createHttpServer, IncomingMessage, ServerResponse } from "node:http";
+import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import { createServer, DataHolder, VERSION } from "./server.js";
+import { configFromEnv, syncAll } from "./sync.js";
+import { readCache } from "./store.js";
+import { SOURCE_LABEL } from "./types.js";
+
+type Log = (m: string) => void;
+
+/** 서버 모드: 정해 둔 간격마다 키가 있는 출처를 새로 받는다 */
+export function startScheduler(log: Log) {
+  const hours = Number(process.env.SUBSIDY_MCP_SYNC_INTERVAL_HOURS ?? "24");
+  if (!(hours > 0)) return;
+  let running = false;
+  const check = async () => {
+    if (running) return;
+    const cfg = configFromEnv();
+    if (!cfg.gov24Key && !cfg.youthKey && !cfg.scholarshipCsv) return;
+    const c = await readCache().catch(() => undefined);
+    const want = [cfg.gov24Key && "gov24", cfg.youthKey && "youth", cfg.scholarshipCsv && "scholarship"].filter(Boolean) as string[];
+    const stale = want.some((s) => {
+      const m = c?.sources[s as keyof typeof c.sources];
+      return !m || m.sample || Date.now() - Date.parse(m.fetchedAt) > hours * 3600_000;
+    });
+    if (!stale) return;
+    running = true;
+    log("데이터 갱신 시작");
+    try {
+      const r = await syncAll(cfg, log);
+      log(`데이터 갱신 끝: ${JSON.stringify(r.updated)}${Object.keys(r.failed).length ? ` 실패 ${JSON.stringify(r.failed)}` : ""}`);
+    } catch (e) {
+      log(`데이터 갱신 실패: ${(e as Error).message}`);
+    } finally {
+      running = false;
+    }
+  };
+  check();
+  const t = setInterval(check, 60 * 60 * 1000);
+  t.unref();
+}
+
+/** IP별 분당 요청 수 제한 */
+export function rateLimiter(perMinute: number) {
+  const hits = new Map<string, { n: number; reset: number }>();
+  const t = setInterval(() => {
+    const now = Date.now();
+    for (const [k, v] of hits) if (v.reset < now) hits.delete(k);
+  }, 60_000);
+  t.unref();
+  return (ip: string): boolean => {
+    const now = Date.now();
+    const h = hits.get(ip);
+    if (!h || h.reset < now) {
+      hits.set(ip, { n: 1, reset: now + 60_000 });
+      return true;
+    }
+    h.n++;
+    return h.n <= perMinute;
+  };
+}
+
+function clientIp(req: IncomingMessage): string {
+  if (process.env.TRUST_PROXY === "1") {
+    const f = String(req.headers["fly-client-ip"] ?? req.headers["x-forwarded-for"] ?? "").split(",")[0].trim();
+    if (f) return f;
+  }
+  return req.socket.remoteAddress ?? "unknown";
+}
+
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+
+async function landing(req: IncomingMessage, holder: DataHolder): Promise<string> {
+  const base = process.env.PUBLIC_URL || `https://${req.headers.host ?? "localhost"}`;
+  const data = await holder.get();
+  const rows = (["gov24", "youth", "scholarship"] as const)
+    .map((s) => {
+      const m = data.sources[s];
+      const when = m ? (m.sample ? "샘플" : (m.dataDate ?? m.fetchedAt.slice(0, 10)) + " 기준") : "준비 중";
+      return `<li>${esc(SOURCE_LABEL[s])}: ${m ? m.count.toLocaleString("ko-KR") + "건" : "-"} (${esc(when)})</li>`;
+    })
+    .join("");
+  return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>지원금 찾기 MCP</title><style>body{font-family:system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 16px;line-height:1.6;color:#222}code{background:#f2f2f2;padding:2px 6px;border-radius:4px;word-break:break-all}small{color:#666}</style></head>
+<body><h1>지원금 찾기 MCP</h1>
+<p>나이, 사는 곳, 소득, 가구 형태, 학생·취업 상태를 말하면 받을 수 있을 만한 <b>정부 지원금, 청년정책, 대학 장학금</b>을 찾아 주는 MCP 서버입니다. 키 없이 주소만 연결해 쓰면 됩니다.</p>
+<h2>연결하는 법</h2><p>MCP 서버 주소: <code>${esc(base)}/mcp</code></p>
+<p>Claude에서는 설정 &gt; 커넥터 &gt; 사용자 지정 커넥터 추가에 위 주소를 넣으세요. Claude Code에서는 <code>claude mcp add --transport http benefits ${esc(base)}/mcp</code></p>
+<h2>데이터</h2><ul>${rows}</ul>
+<p><small>공공데이터포털(행정안전부, 한국장학재단)과 온통청년(한국고용정보원)의 공개 데이터를 사용한 비공식 서비스입니다. 결과는 자동 판정이므로 최종 자격과 신청 기간은 각 기관 공고에서 확인하세요. 입력한 조건은 저장하지 않습니다. v${VERSION}</small></p>
+</body></html>`;
+}
+
+export function startHttp(holder: DataHolder, port: number, log: Log) {
+  const allow = rateLimiter(Number(process.env.RATE_LIMIT_PER_MIN ?? "60"));
+  const http = createHttpServer(async (req: IncomingMessage, res: ServerResponse) => {
+    const url = new URL(req.url ?? "/", "http://localhost");
+    if (url.pathname === "/healthz") {
+      res.writeHead(200, { "content-type": "text/plain" }).end("ok");
+      return;
+    }
+    if (url.pathname === "/" && req.method === "GET") {
+      try {
+        res.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end(await landing(req, holder));
+      } catch {
+        res.writeHead(500).end();
+      }
+      return;
+    }
+    if (url.pathname !== "/mcp") {
+      res.writeHead(404).end();
+      return;
+    }
+    if (req.method !== "POST") {
+      res.writeHead(405, { allow: "POST" }).end();
+      return;
+    }
+    if (!allow(clientIp(req))) {
+      res.writeHead(429, { "content-type": "application/json", "retry-after": "60" }).end(JSON.stringify({ jsonrpc: "2.0", error: { code: -32000, message: "요청이 너무 많습니다. 잠시 뒤 다시 시도하세요." }, id: null }));
+      return;
+    }
+    try {
+      const chunks: Buffer[] = [];
+      let size = 0;
+      for await (const ch of req) {
+        size += (ch as Buffer).length;
+        if (size > 1_000_000) {
+          res.writeHead(413).end();
+          return;
+        }
+        chunks.push(ch as Buffer);
+      }
+      const body = JSON.parse(Buffer.concat(chunks).toString("utf8") || "null");
+      // 상태 없는 모드: 요청마다 서버와 전송 계층을 새로 만든다 (데이터는 공유)
+      const server = createServer(holder);
+      const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
+      res.on("close", () => {
+        transport.close();
+        server.close();
+      });
+      await server.connect(transport);
+      await transport.handleRequest(req, res, body);
+    } catch (e) {
+      log(`HTTP 처리 오류: ${(e as Error).message}`);
+      if (!res.headersSent) res.writeHead(400, { "content-type": "application/json" }).end(JSON.stringify({ jsonrpc: "2.0", error: { code: -32700, message: "Bad request" }, id: null }));
+    }
+  });
+  http.listen(port, "0.0.0.0", () => log(`HTTP 모드: http://localhost:${port}/mcp`));
+  startScheduler(log);
+  return http;
+}

@@ -36,16 +36,19 @@ const AFTER_LIMIT = /^\s*(?:\)\s*)?(이하|미만|이상|초과|이내인|넘는
 /** 금액 앞에 오면 소득·재산 기준이나 단가 */
 const BEFORE_EXCLUDE = /(소득|급여|매출|재산|자산|보증금|전세금|임차보증금|시가|주택가격|공시가격|부채|분양가|납입|(?<!지)원금|이자소득|비과세|공제|납입\s*한도|구매\s*한도|보유\s*한도|충전\s*한도|기업당|업체당|단체별|기관당|사업장당|사업체당|팀당|팀별|개소당|단체당|총\s*사업비|사업비|예산\s*[:：]|총\s*예산|이용\s*비용|이용료|기숙사비|식비|참가비|회비|입소비|관리비|임대료가|월세가|월세\s*\d|시급|일급|일당|단가|수수료(?!\s*지원)|납부)[^○ㅇ·\-\n※]{0,8}$/;
 /** 금액 뒤에 오면 단가 (하루·시간·끼니당) */
-const AFTER_RATE = /^\s*(?:\/\s*(?:일|시간|식|회|건|박|명)|per|×\s*\d+\s*일|씩\s*(?:매일|하루))/;
+const AFTER_RATE = /^\s*(?:\/\s*(?:일|시간|식|회|건|박|명)|\/\s*1?\s*(?:봉|포|kg|㎏|㎡|두|마리|본|병|박스|kW|kw)|per|×\s*\d+\s*일|씩\s*(?:매일|하루))/;
 /** "연소득 (청년) 5천만원 (청년 외) 6천만원 이하"처럼 기준선이 이어서 나열된 것 */
 const LIST_BASE = /(소득|매출|재산|자산|보증금|전세금|주택가격|거래금액)[^○ㅇ·\n※□❍\-]{0,30}$/;
 const LIST_LIMIT = /^[^○ㅇ·\n※□❍\-]{0,25}(이하|미만|초과)/;
+/** 금액 앞에 오면 받는 돈이 아니라 내가 내는 값 (서비스 가격·이용료·요금·월세·한도) */
+const COST_BEFORE = /(서비스\s*(?:가격|금액|비용|단가)|이용\s*(?:료|요금|금액|가격)|기본\s*요금|요금\s*(?:은|는|:|：)|정가|판매\s*가|입장\s*료|입장\s*요금|연?회비|월세\s*$|임대료\s*[:：]|할인\s*한도|구매\s*한도|충전\s*한도|월\s*구매|(?:입주자|이용자|신청자)\s*부담\s*(?:금|액)?)(?:(?!지원|지급|감면|면제|환급)[^○ㅇ\n※□❍]){0,16}$/;
 /** 금액 뒤에 오면 받는 사람이 내는 돈 */
-const AFTER_COST = /^\s*\)?\s*(자부담|본인\s*부담|신청자\s*부담|자기\s*부담)/;
+const AFTER_COST = /^\s*\)?\s*\(?\s*(자부담|본인\s*부담|신청자\s*부담|자기\s*부담|개인\s*부담)|^\s*만\s*(?:지출|부담|납부|내)|^\s*(?:을|를)?\s*(?:충전|구매|결제|납입)\s*(?:시|하면|할\s*때)|^\s*(?:의|에)?\s*(?:임대료|월세|이용료)로/;
 /** 금액 앞 20자 안에 있으면 단가 (시급 14,000원 / 18,000원처럼 이어지는 것 포함) */
 const RATE_WORD = /(시급|일급|일당|시간당|1일당|하루당|단가)/;
-const LOAN_WORD = /(대출|대부|융자|보증|보증한도)/;
-const INTEREST_WORD = /이자\s*(?:지원|보전|감면|차액)|이차보전/;
+const LOAN_WORD = /(대출(?!\s*이자)|대부|융자|보증(?!료|금))/;
+/** 대출 이야기여도 이자·보증료를 대신 내 주는 건 현금 지원 */
+const INTEREST_WORD = /(?<!무)이자|이차보전|보증료/;
 
 function toWon(n: string, unit: string): number {
   const u = unit.replace(/\s*원$/, "").replace(/\s+/g, "");
@@ -112,6 +115,7 @@ function candidates(text: string, title: string): Cand[] {
   const out: Cand[] = [];
   const titleLoan = LOAN_WORD.test(title) && !INTEREST_WORD.test(title);
   let m: RegExpExecArray | null;
+  let costEnd = -1;
   AMOUNT_RE.lastIndex = 0;
   while ((m = AMOUNT_RE.exec(text))) {
     const before = text.slice(Math.max(0, m.index - 40), m.index);
@@ -120,6 +124,11 @@ function candidates(text: string, title: string): Cand[] {
     const limitWord = AFTER_LIMIT.test(after) && !/(최대|한도|까지)\s*$/.test(before.slice(-6));
     if (limitWord || BEFORE_EXCLUDE.test(before) || AFTER_RATE.test(after) || RATE_WORD.test(before.slice(-20))) continue;
     if ((LIST_BASE.test(before) && LIST_LIMIT.test(after)) || AFTER_COST.test(after)) continue;
+    // 이용료·서비스 가격 뒤에 이어 나열된 금액도 같은 항목(○ 등 다음 줄 표시 전까지)이면 함께 뺀다
+    if (COST_BEFORE.test(before) || (costEnd >= 0 && !/[○ㅇ※□❍\n]|지원|지급/.test(text.slice(costEnd, m.index)))) {
+      costEnd = m.index + m[0].length;
+      continue;
+    }
     if (/1일\s*(?:상한액?|최대|한도|기준)?\s*$/.test(before.slice(-10))) continue;
     // "1/2", "50%" 같은 비율 뒤 숫자, 날짜 조각("2026. 4")은 금액 아님
     if (/(?:\d|원)\s*[%/]\s*$/.test(before.slice(-3))) continue;

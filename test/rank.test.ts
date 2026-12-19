@@ -46,6 +46,25 @@ test("금액 읽기: 실제 공고 문구", () => {
   assert.equal(amt("참전유공자에게 매월 1인 13만원 지급")?.per, "month");
   assert.equal(amt("○ 출산 양육 장려금 - 첫째 : 출생시 100만, 월10만ⅹ20회")?.unitWon, 1_000_000);
   assert.equal(amt("둘째 : 월20만ⅹ60회")?.totalWon, 12_000_000);
+  // 내가 내는 돈
+  assert.equal(amt("득 160%이하 -서비스가격: 월 18만원(1등급일 경우 정부지원금 162,000원)")?.unitWon, 162_000);
+  assert.equal(amt("○ 이용료 ◎ 1주(7일) : 91만 원 ◎ 2주(14일) : 182만 원"), undefined);
+  assert.equal(amt("○월세 1만원 임대주택 공급"), undefined);
+  assert.equal(amt("거주자우선주차 기본요금은 전일 월 40,000원"), undefined);
+  assert.equal(amt("○ 상품권 할인 한도 : 개인당 월 50만원"), undefined);
+  assert.equal(amt("영어교육비를 지원하여 본인부담금 1만원만 지출하여 수강"), undefined);
+  assert.equal(amt("○ 기숙사비: 월 15만원(보증금 15만원)"), undefined);
+  assert.equal(amt("보증료에 대해 전부 또는 일부(최대 40만원)를 환급방식으로 지원")?.kind, "cash");
+  assert.equal(amt("본인부담금의 90%, 최대 50만원 현금지원")?.unitWon, 500_000);
+  assert.equal(amt("* 입주 시 호당 입주자 부담금 700천원 이내 1회 납부 (퇴거 시 반환)"), undefined);
+  assert.equal(amt("월임대료 중 3만원(본인부담액)을 제외한 모든 금액"), undefined);
+  assert.equal(amt("○ 임대조건 · 보증금: 4,405,000원 · 월 임대료: 186,600원"), undefined);
+  assert.equal(amt("입장시 입장요금 할인 (대인 10,000원, 소인 8,000원)"), undefined);
+  assert.equal(amt("자부담 50% - 토양소독제 82,500원/1봉"), undefined);
+  assert.equal(amt("○ 소비자 - 6%~15% 인센티브 제공(월 최대 30만원 충전 시 해당하는 인센티브 제공)"), undefined);
+  assert.equal(amt("○ 지원금액(구비) : 40만원/kW(주택형 3kW설치시, 120만원)")?.unitWon, 1_200_000);
+  assert.equal(amt("기납부한 주택자금대출의 대출이자 연 최대 50만원 지원")?.kind, "cash");
+  assert.equal(amt("임대보증금 무이자 대출 지원 - 최대 150만원까지 무이자 대출")?.kind, "loan");
   assert.equal(amt("○ 규 모 : 부지면적 312.5㎡ - 총 39억 1,400만원"), undefined);
 });
 

@@ -26,7 +26,7 @@ const JOB_TARGETS: { re: RegExp; label: string; anyOf?: string[] }[] = [
   { re: /명장(?!\s*\d?\s*동)|숙련\s*기술|기능\s*경기|기능\s*장려|기능한국인/, label: "숙련기술인·명장" },
   { re: /의사(?![상자])|전문의|의료인|간호사|간호인력|약사|한의사|치과의사|의대생|간호대/, label: "의료인" },
   { re: /교사|교원|교직원|보육교사|강사\s*(?:처우|수당)/, label: "교사·교원" },
-  { re: /공무원|군인(?!재)|장병|부사관|간부|소방관|경찰관|군\s*복무/, label: "공무원·군인", anyOf: ["special:military"] },
+  { re: /공무원|(?<!제대|전역|예비역)군인(?!재)|장병|부사관|간부|소방관|경찰관|군\s*복무/, label: "공무원·군인", anyOf: ["special:military"] },
   { re: /어업인|어촌|해녀|어선|수산업|양식/, label: "어업인", anyOf: ["occ:fisher"] },
   { re: /농업인|농업경영체|영농|농가|귀농|스마트팜|농촌\s*정착/, label: "농업인·귀농", anyOf: ["occ:farmer"] },
   { re: /축산|한우|양돈|낙농|가축/, label: "축산인", anyOf: ["occ:livestock"] },

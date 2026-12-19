@@ -141,6 +141,8 @@ test("순위: 특정 직업 대상 사업은 그 직업이 아니면 뒤로", ()
   assert.equal(r[0].benefit.id, "youth");
   assert.ok(r.find((x) => x.benefit.id === "master")!.rank.why.some((w) => w.includes("숙련기술인")));
   for (const t of ["2026년 평택시 청년 월세 지원", "의사상자 위로금 지원", "명장1동 장학회 장학금 지원", "재단법인 화천군인재육성(특별지원금)"]) assert.equal(jobTargetMismatch({ title: t, target: "" }, p), undefined, t);
+  // 대상 글에 '제대군인은 최대 42세까지' 같은 예외 설명만 있는 청년 일자리는 깎지 않는다
+  assert.equal(jobTargetMismatch({ title: "미래 청년 일자리", target: "만19세 ~ 39세 서울 거주 미취업 청년 - 의무복무 제대군인은 복무기간에 따라 최대 42세까지 신청 가능" }, p), undefined);
   // 농업인이라고 답하면 영농 사업은 깎지 않는다
   const farm = mk("farm", { title: "청년농업인 영농정착 지원", support: "월 110만원" });
   assert.equal(rankResults([res(farm)], { profile: { occupations: ["farmer"] } })[0].rank.why.some((w) => w.includes("농업인")), false);

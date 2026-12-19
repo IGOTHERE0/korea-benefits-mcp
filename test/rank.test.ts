@@ -31,6 +31,22 @@ test("금액 읽기: 실제 공고 문구", () => {
   assert.equal(a?.yearWon, 12_000_000);
   assert.equal(amt("○ 월 최대 10만원 (연 최대 120만원)")?.yearWon, 1_200_000);
   assert.equal(amt("○ 전문대학: 150만원○ 종합대학: 200만원")?.varies, true);
+  // 실서버 정부24·청년정책 문구 (2026-12-19 점검)
+  assert.equal(amt("효도대상자 1인/10만원 월별 지급")?.per, "month");
+  assert.equal(amt("최대 50만원 이하 부동산 중개 수수료")?.unitWon, 500_000);
+  assert.equal(amt("지원금액 : 1인 35만원 내")?.unitWon, 350_000);
+  assert.equal(amt("구입비 본인부담금 지원(최대 20만원)")?.unitWon, 200_000);
+  assert.equal(amt("1인당 예산사랑상품권 5만원")?.unitWon, 50_000);
+  assert.equal(amt("정착지원금(월 최대 110만원), 농신보 우대보증")?.kind, "cash");
+  assert.equal(amt("1급 : 312만 3,000 원")?.unitWon, 3_123_000);
+  assert.equal(amt("(포스터 안내) 헬퍼비 15만원 자부담"), undefined);
+  assert.equal(amt("지원한도는 1일 상한액 6.6만원, 지원기간은 연간 180일"), undefined);
+  assert.equal(amt("임차보증금 3억원 이하 - 연소득 (청년) 5천만원 (청년 외) 6천만원 (신혼부부) 7.5천만원 이하 무주택"), undefined);
+  assert.equal(amt("○ 월 보수: 2,075,260원(기본급, 4대보험 포함)")?.per, "month");
+  assert.equal(amt("참전유공자에게 매월 1인 13만원 지급")?.per, "month");
+  assert.equal(amt("○ 출산 양육 장려금 - 첫째 : 출생시 100만, 월10만ⅹ20회")?.unitWon, 1_000_000);
+  assert.equal(amt("둘째 : 월20만ⅹ60회")?.totalWon, 12_000_000);
+  assert.equal(amt("○ 규 모 : 부지면적 312.5㎡ - 총 39억 1,400만원"), undefined);
 });
 
 test("금액 읽기: 기준선·단가·사업자 금액은 받을 돈이 아님", () => {

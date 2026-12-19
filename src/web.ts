@@ -2,10 +2,12 @@
 import type { Benefit, CacheFile, Profile, SourceKey } from "./types.js";
 import { SOURCE_LABEL } from "./types.js";
 import { applyStatus, evaluate, findForProfile, STATUS_LABEL } from "./engine.js";
+import { amountText, rankResults } from "./rank.js";
 
 /** MCP 도구와 웹이 같이 쓰는 찾기 */
 export function runFind(data: CacheFile, p: Profile, o: { sources?: SourceKey[]; includeClosed?: boolean; strict?: boolean; offset?: number; limit?: number }) {
-  const results = findForProfile(data.benefits, p, { sources: o.sources, includeClosed: o.includeClosed, strict: o.strict });
+  // 받을 금액·조건·마감을 합친 점수로 1순위부터 정렬
+  const results = rankResults(findForProfile(data.benefits, p, { sources: o.sources, includeClosed: o.includeClosed, strict: o.strict }), { hasKeywords: !!p.keywords?.trim() });
   const offset = o.offset ?? 0;
   const shown = results.slice(offset, offset + (o.limit ?? 15));
   // 마감되어 빠졌지만 조건은 맞는 항목 수 (장학금은 학기마다 다시 모집하는 경우가 많다)
@@ -66,13 +68,19 @@ export function webFind(data: CacheFile, a: Record<string, unknown>) {
     matches: results.filter((r) => r.verdict === "match").length,
     closedHidden,
     offset,
-    items: shown.map((r) => ({
+    items: shown.map((r, i) => ({
+      rank: offset + i + 1,
       id: r.benefit.id,
       source: SOURCE_LABEL[r.benefit.source],
       title: r.benefit.title,
       provider: r.benefit.provider,
       verdict: r.verdict === "match" ? "조건 맞음" : "확인 필요",
       status: STATUS_LABEL[r.status],
+      amount: amountText(r.rank),
+      amountWon: r.rank.amount ? r.rank.amount.totalWon : null,
+      amountKind: r.rank.amount?.kind ?? null,
+      score: r.rank.total,
+      why: r.rank.why,
       support: (r.benefit.support || r.benefit.summary || "").replace(/\s+/g, " ").slice(0, 180),
       reasons: r.reasons.slice(0, 4),
       checks: r.checks.slice(0, 4).map((c) => c.replace(/\s+/g, " ").slice(0, 160)),
@@ -110,6 +118,7 @@ export const WEB_STYLE = `form label{display:block;margin:8px 0;font-size:14px;f
 .row{display:flex;gap:12px}fieldset{border:1px solid #ddd;border-radius:6px;margin:10px 0;padding:6px 10px}legend{font-size:14px}.chk{display:inline-block!important;margin:4px 12px 4px 0!important}
 button{display:block;width:100%;margin-top:12px;padding:12px 20px;font-size:16px;border:0;border-radius:6px;background:#1a56db;color:#fff;cursor:pointer}
 .card{border:1px solid #e3e3e3;border-radius:8px;padding:12px;margin:12px 0}.card h3{margin:0 0 4px;font-size:17px}.meta{font-size:13px;color:#666}.badge{font-size:12px;padding:1px 6px;border-radius:4px;margin-right:6px}.ok{background:#e6f4ea;color:#1e6b34}.maybe{background:#fff4e0;color:#8a5300}
+.rank{display:inline-block;font-size:13px;font-weight:700;color:#fff;background:#1a56db;border-radius:4px;padding:1px 7px;margin-right:8px;vertical-align:middle}.amt{font-weight:600;margin:6px 0 2px;color:#1e3a8a}
 .card ul{margin:6px 0;padding-left:18px;font-size:14px}.sum{font-weight:600;margin-top:16px}`;
 
 export const WEB_SCRIPT = `<script>
@@ -123,10 +132,12 @@ async function go(off){const o=body(off);if(!off){out.textContent='찾는 중…
 const r=await fetch('/api/find',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o)});
 if(!r.ok){out.textContent=r.status===429?'요청이 너무 많아요. 잠시 뒤 다시 해 주세요.':'지금은 찾을 수 없어요. 잠시 뒤 다시 해 주세요.';return}
 localStorage.setItem('kbm_seen','1');const j=await r.json();if(!off){out.textContent='';
-out.appendChild(el('p','sum','조건에 맞는 것 '+j.matches+'건, 확인이 더 필요한 것 '+(j.total-j.matches)+'건'+(j.closedHidden?' (이미 마감된 '+j.closedHidden+'건은 뺐어요)':'')))}
+out.appendChild(el('p','sum','조건에 맞는 것 '+j.matches+'건, 확인이 더 필요한 것 '+(j.total-j.matches)+'건'+(j.closedHidden?' (이미 마감된 '+j.closedHidden+'건은 뺐어요)':'')));
+out.appendChild(el('p','meta','받을 금액(1년 기준), 조건이 맞는 정도, 마감까지 남은 기간을 합쳐 1순위부터 보여 드려요. 금액은 공고 글에서 자동으로 읽은 대략값이에요.'))}
 const old=document.getElementById('more');if(old)old.remove();
-for(const it of j.items){const c=el('div','card');const h=el('h3');const a=el('a',null,it.title);a.href=it.url;a.target='_blank';a.rel='noopener';h.appendChild(a);c.appendChild(h);
+for(const it of j.items){const c=el('div','card');const h=el('h3');h.appendChild(el('span','rank',it.rank+'순위'));const a=el('a',null,it.title);a.href=it.url;a.target='_blank';a.rel='noopener';h.appendChild(a);c.appendChild(h);
 const mt=el('div','meta');mt.appendChild(el('span','badge '+(it.verdict==='조건 맞음'?'ok':'maybe'),it.verdict));mt.appendChild(document.createTextNode(it.source+' · '+it.status+' · '+it.provider));c.appendChild(mt);
+c.appendChild(el('p','amt','받을 금액: '+it.amount));if(it.why&&it.why.length)c.appendChild(el('p','meta','순위 근거: '+it.why.join(' · ')));
 if(it.support)c.appendChild(el('p',null,it.support));
 if(it.reasons.length){const u=el('ul');for(const x of it.reasons)u.appendChild(el('li',null,'맞는 이유: '+x));c.appendChild(u)}
 if(it.checks.length){const u=el('ul');for(const x of it.checks)u.appendChild(el('li',null,'확인할 것: '+x));c.appendChild(u)}

@@ -2,6 +2,7 @@ import type { Benefit, CacheFile, Profile } from "./types.js";
 import { SOURCE_LABEL, SOURCE_SHORT } from "./types.js";
 import { ageLabel, applyStatus, bandsLabel, MatchResult, STATUS_LABEL, tagLabel } from "./engine.js";
 import { truncate } from "./util.js";
+import { amountText, RankedResult } from "./rank.js";
 
 export const DISCLAIMER = "※ 공공데이터를 바탕으로 자동 판정한 결과입니다. 최종 자격과 신청 기간은 각 기관 공고에서 꼭 확인하세요.";
 
@@ -44,18 +45,21 @@ export function profileLine(p: Profile): string {
   return bits.join(", ") || "(조건 없음)";
 }
 
-export function formatMatches(results: MatchResult[], shown: MatchResult[], p: Profile, c: CacheFile, missing: string[], offset: number, closedHidden = 0): string {
+export function formatMatches(results: MatchResult[], shown: RankedResult[], p: Profile, c: CacheFile, missing: string[], offset: number, closedHidden = 0): string {
   const matchCount = results.filter((r) => r.verdict === "match").length;
   const lines: string[] = [];
   lines.push(`조건: ${profileLine(p)}`);
   lines.push(`결과: 조건에 맞는 것 ${matchCount}건, 확인이 더 필요한 것 ${results.length - matchCount}건 (총 ${results.length}건 중 ${offset + 1}~${offset + shown.length}번째)`);
+  lines.push("순서: 받을 금액(1년 기준), 조건이 맞는 정도, 마감까지 남은 기간을 합친 점수가 높은 순 (1순위부터)");
   lines.push(dataNote(c));
   if (missing.length) lines.push(`더 정확하게 찾으려면 알려 주세요: ${missing.join(", ")}`);
   if (closedHidden) lines.push(`이미 마감되어 뺀 항목 ${closedHidden}건이 더 있습니다. 해마다·학기마다 다시 모집하는 경우가 많으니 include_closed=true 로 지난 공고를 보고 다음 모집을 준비할 수 있습니다.`);
   lines.push("");
   shown.forEach((r, i) => {
     const b = r.benefit;
-    lines.push(`${offset + i + 1}. ${head(b)}  (id: ${b.id})`);
+    lines.push(`${offset + i + 1}순위. ${head(b)}  (id: ${b.id})`);
+    lines.push(`   받을 금액: ${amountText(r.rank)}`);
+    lines.push(`   순위 근거: ${r.rank.why.join(" · ")} (점수 ${r.rank.total})`);
     lines.push(`   판정: ${r.verdict === "match" ? "조건 맞음" : "확인 필요"} · ${periodLine(b)} · ${b.provider || "기관 미상"}`);
     if (b.support || b.summary) lines.push(`   지원: ${truncate(b.support || b.summary, 140)}`);
     if (r.reasons.length) lines.push(`   맞는 이유: ${r.reasons.join("; ")}`);
@@ -63,6 +67,7 @@ export function formatMatches(results: MatchResult[], shown: MatchResult[], p: P
   });
   if (!shown.length) lines.push("조건에 맞는 항목을 찾지 못했습니다. 조건을 줄이거나 include_closed=true 로 다시 찾아보세요.");
   lines.push("");
+  lines.push("금액은 원문 글에서 자동으로 읽은 대략값입니다. '금액 미정'은 숫자로 적혀 있지 않은 것(예: 등록금 전액, 실비)이에요.");
   lines.push("자세한 내용은 get_benefit_detail 에 id를 넣어 보세요.");
   lines.push(DISCLAIMER);
   return lines.join("\n");

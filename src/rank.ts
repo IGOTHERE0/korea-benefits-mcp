@@ -9,10 +9,51 @@
  *    금액을 못 읽으면 50만원과 같은 점수(≈ 9점).
  *  - 마감 (최대 10점): 모집 중이고 30일 안에 마감 10점, 그 밖의 모집 중 7점, 상시 6점, 모집 예정 3점, 기간 모름 2점, 마감 0점
  *  - 관심 단어를 넣었는데 맞지 않으면 15점 뺌
+ *  - 명장·의료인·어업인처럼 특정 직업·자격 대상으로 보이는데 내 조건에 그 직업이 없으면 25점 뺌
  */
 import type { MatchResult } from "./engine.js";
+import { profileTags } from "./engine.js";
+import type { Benefit, Profile } from "./types.js";
 import { AmountInfo, amountHint, parseAmount, wonLabel } from "./amount.js";
 import { todayKST } from "./util.js";
+
+/**
+ * 제목·지원 대상 글로 보이는 직업·자격 대상. 원자료에 코드로 없어 '조건 맞음'으로 나오지만
+ * 해당 직업이 아닌 사람은 대개 못 받는다 (예: 대한민국명장, 지역필수의사).
+ * anyOf 태그 중 하나가 내 조건에 있으면 깎지 않는다.
+ */
+const JOB_TARGETS: { re: RegExp; label: string; anyOf?: string[] }[] = [
+  { re: /명장(?!\s*\d?\s*동)|숙련\s*기술|기능\s*경기|기능\s*장려|기능한국인/, label: "숙련기술인·명장" },
+  { re: /의사(?![상자])|전문의|의료인|간호사|간호인력|약사|한의사|치과의사|의대생|간호대/, label: "의료인" },
+  { re: /교사|교원|교직원|보육교사|강사\s*(?:처우|수당)/, label: "교사·교원" },
+  { re: /공무원|군인(?!재)|장병|부사관|간부|소방관|경찰관|군\s*복무/, label: "공무원·군인", anyOf: ["special:military"] },
+  { re: /어업인|어촌|해녀|어선|수산업|양식/, label: "어업인", anyOf: ["occ:fisher"] },
+  { re: /농업인|농업경영체|영농|농가|귀농|스마트팜|농촌\s*정착/, label: "농업인·귀농", anyOf: ["occ:farmer"] },
+  { re: /축산|한우|양돈|낙농|가축/, label: "축산인", anyOf: ["occ:livestock"] },
+  { re: /임업인|산림\s*경영|임가/, label: "임업인", anyOf: ["occ:forestry"] },
+  { re: /예술인|예술가|창작자|작가|문화예술단체|청년예술/, label: "예술인" },
+  { re: /체육인|운동선수|선수\s|국가대표|체육지도자/, label: "체육인·선수" },
+  { re: /연구원|연구자|과학기술인|박사후|신진\s*연구/, label: "연구자" },
+  { re: /피해자|유족|유가족|보훈|참전|의사자|의상자|민주화|형제복지원|퇴소자/, label: "피해자·유족·보훈", anyOf: ["special:veteran"] },
+  { re: /자립준비청년|보호\s*종료|보호종료/, label: "자립준비청년" },
+  { re: /운전\s*기사|택시\s*(?:기사|운수|종사|운전)|화물\s*(?:운송|자동차|차\s*운전)|버스\s*기사|대리운전|운수\s*종사/, label: "운수 종사자" },
+];
+
+/** 이 사업이 특정 직업·자격 대상으로 보이는데 내 조건에 그 직업이 없으면 그 이름 */
+export function jobTargetMismatch(b: Pick<Benefit, "title" | "target"> & { eligibility?: Benefit["eligibility"] }, p?: Profile): string | undefined {
+  // 제목, 지원 대상 앞부분, 원문의 특정·추가 자격 앞부분만 본다 (본문 전체는 다른 사람 이야기가 섞여 잘못 걸린다)
+  const quals = (b.eligibility?.notes ?? []).filter((n) => /^(특정 자격|추가 자격)/.test(n)).map((n) => n.slice(0, 120));
+  const text = `${b.title} ${(b.target || "").slice(0, 200)} ${quals.join(" ")}`;
+  const tags = p ? profileTags(p).tags : new Set<string>();
+  for (const j of JOB_TARGETS) {
+    if (!j.re.test(text)) continue;
+    if (j.anyOf?.some((t) => tags.has(t))) continue;
+    return j.label;
+  }
+  return undefined;
+}
+
+const JOB_PENALTY = 25;
 
 export interface RankInfo {
   total: number;
@@ -50,7 +91,14 @@ function openChecks(r: MatchResult): string[] {
 /** 대상이 좁아 맞지 않을 가능성이 큰 조건 */
 const NARROW = /^(특정 자격|추가 자격|학년|학력 요건|전공 요건|특화 요건|성적 기준|참여 제한|자격 제한)/;
 
-export function rankOne(r: MatchResult, opts: { today?: string; hasKeywords?: boolean } = {}): RankInfo {
+export interface RankOptions {
+  today?: string;
+  hasKeywords?: boolean;
+  /** 직업·자격 대상 확인에 씀 */
+  profile?: Profile;
+}
+
+export function rankOne(r: MatchResult, opts: RankOptions = {}): RankInfo {
   const today = opts.today ?? todayKST();
   const why: string[] = [];
 
@@ -58,9 +106,12 @@ export function rankOne(r: MatchResult, opts: { today?: string; hasKeywords?: bo
   const penalty = Math.min(20, open.reduce((s, c) => s + (NARROW.test(c) ? 6 : 3), 0));
   // 내 조건과 맞춘 정도: 기존 판정 점수(지역·나이·대상·소득 일치) 0~10을 비중으로 쓴다
   const spec = Math.max(0, Math.min(10, r.score)) / 10;
-  const fit = (r.verdict === "match" ? 26 + 24 * spec : 12 + 16 * spec) - penalty;
+  // 관심 단어로 이 사업을 직접 찾은 경우(예: "예술")는 깎지 않는다
+  const job = r.reasons.includes("관심 키워드 일치") ? undefined : jobTargetMismatch(r.benefit, opts.profile);
+  const fit = (r.verdict === "match" ? 26 + 24 * spec : 12 + 16 * spec) - penalty - (job ? JOB_PENALTY : 0);
   if (r.verdict === "match") why.push(open.length ? `조건 맞음 (원문 확인 ${open.length}개)` : "조건 모두 맞음");
   else why.push(`확인할 조건 ${open.length}개`);
+  if (job) why.push(`${job} 대상으로 보여 점수를 낮춤`);
 
   const amount = parseAmount(r.benefit);
   let money: number;
@@ -104,7 +155,7 @@ export function rankOne(r: MatchResult, opts: { today?: string; hasKeywords?: bo
   return { total: Math.round(total * 10) / 10, fit: Math.round(fit * 10) / 10, money: Math.round(money * 10) / 10, deadline, amount, amountHint: hint, daysLeft, why };
 }
 
-export function rankResults(results: MatchResult[], opts: { today?: string; hasKeywords?: boolean } = {}): RankedResult[] {
+export function rankResults(results: MatchResult[], opts: RankOptions = {}): RankedResult[] {
   const ranked = results.map((r) => ({ ...r, rank: rankOne(r, opts) }));
   ranked.sort((a, b) => b.rank.total - a.rank.total);
   return ranked;

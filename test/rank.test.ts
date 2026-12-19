@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parseAmount, amountHint, wonLabel } from "../src/amount.js";
-import { rankResults } from "../src/rank.js";
+import { jobTargetMismatch, rankResults } from "../src/rank.js";
 import { findForProfile } from "../src/engine.js";
 import { buildSampleCache } from "../src/store.js";
 import { runFind, webFind } from "../src/web.js";
@@ -129,6 +129,22 @@ test("순위: 누구에게나 맞는 큰 금액 사업보다 내 조건에 딱 �
   assert.equal(amt("건당 평균 8천만 원 내외"), undefined);
   assert.equal(amt("생활자금 융자 1인당 2,000만원 한도", "생활안정자금(융자)(이차보전)")?.kind, "loan");
   assert.equal(amt("1. 공동훈련센터 지원: 운영비(연간 4억원 한도), 훈련프로그램 개발 등(연간 1억원)")?.unitWon ?? 0, 0);
+});
+
+test("순위: 특정 직업 대상 사업은 그 직업이 아니면 뒤로", () => {
+  const master = mk("master", { title: "대한민국명장 선정 지원", support: "일시장려금(2,000만원) 지급" });
+  const doctor = mk("doctor", { title: "지역필수의사제 시범사업", target: "참여 계약 전문의", support: "지역필수의사 수당 지원(1인 4백만원/월)" });
+  const youth = mk("youth", { title: "청년 월세 지원", support: "월 최대 20만원 임차료 지원(최대 12개월)" });
+  const rs = [master, doctor, youth].map((b) => res(b, { score: 4 }));
+  const p = { age: 27, sido: "서울" };
+  const r = rankResults(rs, { today: "2026-12-19", profile: p });
+  assert.equal(r[0].benefit.id, "youth");
+  assert.ok(r.find((x) => x.benefit.id === "master")!.rank.why.some((w) => w.includes("숙련기술인")));
+  for (const t of ["2026년 평택시 청년 월세 지원", "의사상자 위로금 지원", "명장1동 장학회 장학금 지원", "재단법인 화천군인재육성(특별지원금)"]) assert.equal(jobTargetMismatch({ title: t, target: "" }, p), undefined, t);
+  // 농업인이라고 답하면 영농 사업은 깎지 않는다
+  const farm = mk("farm", { title: "청년농업인 영농정착 지원", support: "월 110만원" });
+  assert.equal(rankResults([res(farm)], { profile: { occupations: ["farmer"] } })[0].rank.why.some((w) => w.includes("농업인")), false);
+  assert.equal(rankResults([res(farm)], { profile: { age: 27 } })[0].rank.why.some((w) => w.includes("농업인")), true);
 });
 
 test("MCP·웹 결과가 순위와 금액을 보여 준다", async () => {

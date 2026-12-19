@@ -10,7 +10,7 @@ import { fetchGov24Detail, mergeGov24Detail } from "./sources/gov24.js";
 import { configFromEnv } from "./sync.js";
 import { runFind } from "./web.js";
 
-export const VERSION = "0.2.2";
+export const VERSION = "0.3.0";
 
 /** 캐시 파일이 바뀌면 다시 읽는다 */
 export class DataHolder {
@@ -53,7 +53,7 @@ export function createServer(holder = new DataHolder()): McpServer {
     {
       title: "내 조건으로 지원금 찾기",
       description:
-        "나이, 지역, 소득, 가구 형태, 학생·취업 상태 같은 조건을 넣으면 받을 수 있을 만한 정부 지원금, 청년정책, 장학금을 찾아 순서대로 보여 줍니다. " +
+        "나이, 지역, 소득, 가구 형태, 학생·취업 상태 같은 조건을 넣으면 받을 수 있을 만한 정부 지원금, 청년정책, 장학금을 찾아 받을 금액·조건이 맞는 정도·마감까지 남은 기간을 합친 점수로 1순위부터 보여 줍니다. 결과의 금액은 원문에서 자동으로 읽은 대략값이고, 못 읽은 것은 '금액 미정'으로 나옵니다. " +
         "모르는 항목은 비워 두세요. 비운 항목에 걸린 지원은 '확인 필요'로 함께 나옵니다.",
       inputSchema: {
         age: z.number().int().min(0).max(120).optional().describe("만 나이"),

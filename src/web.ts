@@ -7,7 +7,7 @@ import { amountText, rankResults } from "./rank.js";
 /** MCP 도구와 웹이 같이 쓰는 찾기 */
 export function runFind(data: CacheFile, p: Profile, o: { sources?: SourceKey[]; includeClosed?: boolean; strict?: boolean; offset?: number; limit?: number }) {
   // 받을 금액·조건·마감을 합친 점수로 1순위부터 정렬
-  const results = rankResults(findForProfile(data.benefits, p, { sources: o.sources, includeClosed: o.includeClosed, strict: o.strict }), { hasKeywords: !!p.keywords?.trim() });
+  const results = rankResults(findForProfile(data.benefits, p, { sources: o.sources, includeClosed: o.includeClosed, strict: o.strict }), { hasKeywords: !!p.keywords?.trim(), profile: p });
   const offset = o.offset ?? 0;
   const shown = results.slice(offset, offset + (o.limit ?? 15));
   // 마감되어 빠졌지만 조건은 맞는 항목 수 (장학금은 학기마다 다시 모집하는 경우가 많다)

@@ -120,6 +120,17 @@ test("순위: 금액이 크고 조건이 맞고 마감이 가까운 것이 앞",
   assert.ok(r.find((x) => x.benefit.id === "unknown")!.rank.why.some((w) => w.startsWith("금액 미정")));
 });
 
+test("순위: 누구에게나 맞는 큰 금액 사업보다 내 조건에 딱 맞는 사업이 앞 (2026-12-19 실서버 점검)", () => {
+  // 매장유산 발굴조사처럼 조건이 없어 누구에게나 '조건 맞음'인 사업
+  const generic = mk("generic", { support: "건당 평균 8천만 원 내외 ○ 소규모 발굴조사 1,000만원 지원" });
+  const rent = mk("rent", { support: "월 최대 20만원 임차료 지원(최대 24개월)" });
+  const r = rankResults([res(generic, { score: 1, checks: ["선정기준 원문 확인 필요"] }), res(rent, { score: 9, reasons: ["서울특별시 관악구 주민 대상", "나이 조건 충족", "가구 특성: 1인가구"] })], { today: "2026-12-19" });
+  assert.deepEqual(r.map((x) => x.benefit.id), ["rent", "generic"]);
+  assert.equal(amt("건당 평균 8천만 원 내외"), undefined);
+  assert.equal(amt("생활자금 융자 1인당 2,000만원 한도", "생활안정자금(융자)(이차보전)")?.kind, "loan");
+  assert.equal(amt("1. 공동훈련센터 지원: 운영비(연간 4억원 한도), 훈련프로그램 개발 등(연간 1억원)")?.unitWon ?? 0, 0);
+});
+
 test("MCP·웹 결과가 순위와 금액을 보여 준다", async () => {
   const c = await buildSampleCache();
   const p = { age: 25, sido: "서울", sigungu: "강남구", occupations: ["job_seeker"], household: ["single_person"] };

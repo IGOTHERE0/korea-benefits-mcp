@@ -34,7 +34,7 @@ const UNIT_WON: Record<string, number> = { 억: 1e8, 천만: 1e7, 백만: 1e6, �
 /** 금액 뒤에 오면 받는 돈이 아니라 기준선 */
 const AFTER_LIMIT = /^\s*(?:\)\s*)?(이하|미만|이상|초과|이내인|넘는|넘지)/;
 /** 금액 앞에 오면 소득·재산 기준이나 단가 */
-const BEFORE_EXCLUDE = /(소득|급여|매출|재산|자산|보증금|전세금|임차보증금|시가|주택가격|공시가격|부채|분양가|납입|(?<!지)원금|이자소득|비과세|공제|납입\s*한도|구매\s*한도|보유\s*한도|충전\s*한도|기업당|업체당|단체별|기관당|사업장당|사업체당|팀당|팀별|개소당|단체당|총\s*사업비|사업비|예산\s*[:：]|총\s*예산|이용\s*비용|이용료|기숙사비|식비|참가비|회비|입소비|관리비|임대료가|월세가|월세\s*\d|시급|일급|일당|단가|수수료(?!\s*지원)|납부)[^○ㅇ·\-\n※]{0,8}$/;
+const BEFORE_EXCLUDE = /(소득|급여|매출|재산|자산|보증금|전세금|임차보증금|시가|주택가격|공시가격|부채|분양가|납입|(?<!지)원금|이자소득|비과세|공제|납입\s*한도|구매\s*한도|보유\s*한도|충전\s*한도|기업당|업체당|단체별|건당|과제당|사업당|프로젝트당|시설당|센터당|평균|운영비|장비비|기관당|사업장당|사업체당|팀당|팀별|개소당|단체당|총\s*사업비|사업비|예산\s*[:：]|총\s*예산|이용\s*비용|이용료|기숙사비|식비|참가비|회비|입소비|관리비|임대료가|월세가|월세\s*\d|시급|일급|일당|단가|수수료(?!\s*지원)|납부)[^○ㅇ·\-\n※]{0,8}$/;
 /** 금액 뒤에 오면 단가 (하루·시간·끼니당) */
 const AFTER_RATE = /^\s*(?:\/\s*(?:일|시간|식|회|건|박|명)|\/\s*1?\s*(?:봉|포|kg|㎏|㎡|두|마리|본|병|박스|kW|kw)|per|×\s*\d+\s*일|씩\s*(?:매일|하루))/;
 /** "연소득 (청년) 5천만원 (청년 외) 6천만원 이하"처럼 기준선이 이어서 나열된 것 */
@@ -111,9 +111,26 @@ function countOf(per: AmountPer, before: string, after: string): number | undefi
   return undefined;
 }
 
+const INSTITUTION = /운영비|장비비|시설비|사업비|법인|기업|협회|단체|공동훈련|훈련센터|지자체|시군/;
+const SEG_SPLIT = /[○ㅇ※□❍◎●▶\n]|(?:^|\s)\d{1,2}\.\s|(?:^|\s)-/g;
+function segmentAround(text: string, start: number, len: number): string {
+  let s = 0;
+  let e = text.length;
+  SEG_SPLIT.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = SEG_SPLIT.exec(text))) {
+    if (m.index <= start) s = m.index + m[0].length;
+    else if (m.index >= start + len) {
+      e = m.index;
+      break;
+    }
+  }
+  return text.slice(s, e);
+}
+
 function candidates(text: string, title: string): Cand[] {
   const out: Cand[] = [];
-  const titleLoan = LOAN_WORD.test(title) && !INTEREST_WORD.test(title);
+  const titleLoan = LOAN_WORD.test(title);
   let m: RegExpExecArray | null;
   let costEnd = -1;
   AMOUNT_RE.lastIndex = 0;
@@ -130,6 +147,8 @@ function candidates(text: string, title: string): Cand[] {
       continue;
     }
     if (/1일\s*(?:상한액?|최대|한도|기준)?\s*$/.test(before.slice(-10))) continue;
+    // 같은 항목(○, 1., - 로 나뉜 한 덩어리) 안에 기관·기업 운영비 이야기가 있으면 개인이 받는 돈이 아니다
+    if (INSTITUTION.test(segmentAround(text, m.index, m[0].length))) continue;
     // "1/2", "50%" 같은 비율 뒤 숫자, 날짜 조각("2026. 4")은 금액 아님
     if (/(?:\d|원)\s*[%/]\s*$/.test(before.slice(-3))) continue;
     const won = toWon(m[1], m[2]);
@@ -139,7 +158,7 @@ function candidates(text: string, title: string): Cand[] {
     if (won > 2e8 && !(titleLoan || LOAN_WORD.test(before.slice(-25) + after.slice(0, 6)))) continue;
     const per = perOf(before, after);
     const near = before.slice(-25) + after.slice(0, 6);
-    const loan = titleLoan || (LOAN_WORD.test(near) && !INTEREST_WORD.test(near));
+    const loan = (titleLoan || LOAN_WORD.test(near)) && !INTEREST_WORD.test(near);
     out.push({ won, per, count: countOf(per, before, after), kind: loan ? "loan" : "cash", max: /최대|까지|한도/.test(before.slice(-8) + after.slice(0, 6)), index: m.index });
   }
   return out;

@@ -1,6 +1,8 @@
 /**
  * 받을 금액, 조건이 맞는 정도, 마감까지 남은 기간을 합쳐 순위를 매긴다.
- *  - 조건 (최대 50점): "조건 맞음" 50점, "확인 필요" 25점에서 아직 확인 못 한 조건만큼 뺌
+ *  - 조건 (최대 50점): "조건 맞음" 26점, "확인 필요" 12점에 내 조건과 실제로 맞춘 정도(지역·나이·대상·소득이
+ *    맞을수록 높은 기존 판정 점수, 최대 24점·16점)를 더하고, 아직 확인 못 한 조건만큼 뺌.
+ *    아무 조건도 없는 사업은 누구에게나 '조건 맞음'이라 맞춘 점수가 없어 뒤로 간다
  *    (특정 자격·학년·학력·전공처럼 대상이 좁은 조건 6점, 그 밖의 조건 3점, 최대 20점)
  *  - 금액 (최대 40점): 1년에 받는 금액 기준 로그 눈금. 10만원 0점, 100만원 ≈ 13점, 1,000만원 ≈ 27점, 1억 40점.
  *    대출·보증은 갚아야 하는 돈이라 한도의 5%(대략 이자 아끼는 몫)만 치고, 현금 100만원 점수를 넘지 않게 한다.
@@ -54,7 +56,9 @@ export function rankOne(r: MatchResult, opts: { today?: string; hasKeywords?: bo
 
   const open = openChecks(r);
   const penalty = Math.min(20, open.reduce((s, c) => s + (NARROW.test(c) ? 6 : 3), 0));
-  const fit = (r.verdict === "match" ? 50 : 25) - penalty;
+  // 내 조건과 맞춘 정도: 기존 판정 점수(지역·나이·대상·소득 일치) 0~10을 비중으로 쓴다
+  const spec = Math.max(0, Math.min(10, r.score)) / 10;
+  const fit = (r.verdict === "match" ? 26 + 24 * spec : 12 + 16 * spec) - penalty;
   if (r.verdict === "match") why.push(open.length ? `조건 맞음 (원문 확인 ${open.length}개)` : "조건 모두 맞음");
   else why.push(`확인할 조건 ${open.length}개`);
 
@@ -96,9 +100,8 @@ export function rankOne(r: MatchResult, opts: { today?: string; hasKeywords?: bo
 
   let total = fit + money + deadline;
   if (opts.hasKeywords && !r.reasons.includes("관심 키워드 일치")) total -= 15;
-  // 같은 점수면 기존 판정 점수(지역·나이 일치 정도, 조회수)로 가른다
-  total += Math.max(-1, Math.min(1, r.score / 50));
-  return { total: Math.round(total * 10) / 10, fit, money: Math.round(money * 10) / 10, deadline, amount, amountHint: hint, daysLeft, why };
+
+  return { total: Math.round(total * 10) / 10, fit: Math.round(fit * 10) / 10, money: Math.round(money * 10) / 10, deadline, amount, amountHint: hint, daysLeft, why };
 }
 
 export function rankResults(results: MatchResult[], opts: { today?: string; hasKeywords?: boolean } = {}): RankedResult[] {

@@ -120,5 +120,35 @@
   "webSearches": 0,
   "webNewUsers": 0,
   "webFrom": {}
+ },
+ "2026-12-21": {
+  "sessions": 43,
+  "calls": {
+   "data_status": 1,
+   "find_benefits": 1,
+   "search_benefits": 1
+  },
+  "clients": {
+   "agent-collector": 1,
+   "mcpbeat": 13,
+   "alalanet-prober": 6,
+   "glimind-probe": 4,
+   "ainet-probe": 2,
+   "contextdog": 3,
+   "glama": 2,
+   "moonglade-shadows": 1,
+   "HorizontalProbe": 1,
+   "talaria-catalog": 3,
+   "histor": 1,
+   "mcp2-research": 1,
+   "Stream": 1,
+   "mcpindex-trust": 1,
+   "agentgid-catalog": 1,
+   "RankSharkBot": 1,
+   "kitscout-live-check": 1
+  },
+  "webSearches": 0,
+  "webNewUsers": 0,
+  "webFrom": {}
  }
 }

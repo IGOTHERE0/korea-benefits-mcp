@@ -51,39 +51,41 @@ export async function syncAll(cfg: SyncConfig, log: (m: string) => void = () => 
     }
     return true;
   });
-  const results = await Promise.allSettled(
+  // 받는 대로 바로 저장한다. 한 출처가 0건 재시도로 늦어져도 나머지는 먼저 쓸 수 있게
+  let chain: Promise<void> = Promise.resolve();
+  const save = (src: SourceKey, items: any[]) =>
+    (chain = chain.then(async () => {
+      cache = replaceSource(cache, src, items, {
+        fetchedAt: new Date().toISOString(),
+        sample: false,
+        origin: src === "scholarship" ? "csv" : "api",
+        dataDate: src === "scholarship" ? dateFromName(cfg.scholarshipCsv!) : undefined,
+      });
+      await writeCache(cache!);
+      report.updated[src] = items.length;
+      log(`${src}: ${items.length}건 저장`);
+    }));
+  await Promise.all(
     active.map(async ([src, , , run]) => {
-      log(`${src} 받는 중…`);
-      // 공공 API가 가끔 200 응답에 0건을 돌려준다. 조금 기다렸다 몇 번 더 받아 본다
-      const tries = Math.max(0, Number(process.env.SUBSIDY_MCP_EMPTY_RETRIES ?? "2"));
-      const waitMs = Math.max(0, Number(process.env.SUBSIDY_MCP_EMPTY_RETRY_MS ?? "60000"));
-      for (let i = 0; ; i++) {
-        const items = await run();
-        if (items.length) return items;
-        if (i >= tries) throw new Error("받은 항목이 0개라 기존 데이터를 유지합니다");
-        log(`${src}: 0건이라 ${Math.round(waitMs / 1000)}초 뒤 다시 받음 (${i + 1}/${tries})`);
-        await new Promise((r) => setTimeout(r, waitMs));
+      try {
+        log(`${src} 받는 중…`);
+        // 공공 API가 가끔 200 응답에 0건을 돌려준다. 조금 기다렸다 몇 번 더 받아 본다
+        const tries = Math.max(0, Number(process.env.SUBSIDY_MCP_EMPTY_RETRIES ?? "2"));
+        const waitMs = Math.max(0, Number(process.env.SUBSIDY_MCP_EMPTY_RETRY_MS ?? "60000"));
+        for (let i = 0; ; i++) {
+          const items = await run();
+          if (items.length) return await save(src, items);
+          if (i >= tries) throw new Error("받은 항목이 0개라 기존 데이터를 유지합니다");
+          log(`${src}: 0건이라 ${Math.round(waitMs / 1000)}초 뒤 다시 받음 (${i + 1}/${tries})`);
+          await new Promise((r) => setTimeout(r, waitMs));
+        }
+      } catch (e) {
+        report.failed[src] = (e as Error).message;
+        log(`${src} 실패: ${(e as Error).message}`);
       }
     }),
   );
-  for (let k = 0; k < active.length; k++) {
-    const src = active[k][0];
-    const r = results[k];
-    if (r.status === "rejected") {
-      report.failed[src] = (r.reason as Error).message;
-      log(`${src} 실패: ${(r.reason as Error).message}`);
-      continue;
-    }
-    cache = replaceSource(cache, src, r.value, {
-      fetchedAt: new Date().toISOString(),
-      sample: false,
-      origin: src === "scholarship" ? "csv" : "api",
-      dataDate: src === "scholarship" ? dateFromName(cfg.scholarshipCsv!) : undefined,
-    });
-    report.updated[src] = r.value.length;
-    log(`${src}: ${r.value.length}건 저장`);
-  }
-  if (Object.keys(report.updated).length) await writeCache(cache!);
+  await chain;
   report.cache = cache;
   return report;
 }

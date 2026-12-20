@@ -14,14 +14,18 @@ export function startScheduler(log: Log) {
   const hours = Number(process.env.SUBSIDY_MCP_SYNC_INTERVAL_HOURS ?? "24");
   if (!(hours > 0)) return;
   let running = false;
+  let missing = false;
   const check = async () => {
     if (running) return;
     const cfg = configFromEnv();
     if (!cfg.gov24Key && !cfg.youthKey && !cfg.scholarshipCsv) return;
     const c = await readCache().catch(() => undefined);
     const want = [cfg.gov24Key && "gov24", cfg.youthKey && "youth", cfg.scholarshipCsv && "scholarship"].filter(Boolean) as string[];
+    const meta = (s: string) => c?.sources[s as keyof typeof c.sources];
+    // 한 출처라도 비어 있으면 다음 확인을 짧은 간격으로 당긴다 (재시작 직후 받기에 실패한 경우)
+    missing = want.some((s) => !meta(s) || meta(s)!.sample);
     const stale = want.some((s) => {
-      const m = c?.sources[s as keyof typeof c.sources];
+      const m = meta(s);
       return !m || m.sample || Date.now() - Date.parse(m.fetchedAt) > hours * 3600_000;
     });
     if (!stale) return;
@@ -36,9 +40,14 @@ export function startScheduler(log: Log) {
       running = false;
     }
   };
-  check();
-  const t = setInterval(check, 60 * 60 * 1000);
-  t.unref();
+  // 평소에는 1시간마다, 빠진 출처가 있으면 10분마다 확인한다
+  const retryMin = Math.max(1, Number(process.env.SUBSIDY_MCP_MISSING_RETRY_MINUTES ?? "10"));
+  const loop = async () => {
+    await check().catch(() => {});
+    const t = setTimeout(loop, (missing ? retryMin : 60) * 60 * 1000);
+    t.unref();
+  };
+  loop();
 }
 
 /** IP별 분당 요청 수 제한 */

@@ -54,9 +54,16 @@ export async function syncAll(cfg: SyncConfig, log: (m: string) => void = () => 
   const results = await Promise.allSettled(
     active.map(async ([src, , , run]) => {
       log(`${src} 받는 중…`);
-      const items = await run();
-      if (!items.length) throw new Error("받은 항목이 0개라 기존 데이터를 유지합니다");
-      return items;
+      // 공공 API가 가끔 200 응답에 0건을 돌려준다. 조금 기다렸다 몇 번 더 받아 본다
+      const tries = Math.max(0, Number(process.env.SUBSIDY_MCP_EMPTY_RETRIES ?? "2"));
+      const waitMs = Math.max(0, Number(process.env.SUBSIDY_MCP_EMPTY_RETRY_MS ?? "60000"));
+      for (let i = 0; ; i++) {
+        const items = await run();
+        if (items.length) return items;
+        if (i >= tries) throw new Error("받은 항목이 0개라 기존 데이터를 유지합니다");
+        log(`${src}: 0건이라 ${Math.round(waitMs / 1000)}초 뒤 다시 받음 (${i + 1}/${tries})`);
+        await new Promise((r) => setTimeout(r, waitMs));
+      }
     }),
   );
   for (let k = 0; k < active.length; k++) {

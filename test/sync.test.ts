@@ -59,3 +59,40 @@ test("sync: 여러 쪽을 받아 캐시에 저장하고 키를 디코딩한다",
   const rent = cache.benefits.find((b: any) => b.id === "gov24:SAMPLE000001");
   assert.equal(rent.eligibility.maxAge, 34, "조건 표가 목록과 합쳐져야 함");
 });
+
+/** 정부24가 처음에 0건을 돌려줘도 다시 받아서 저장한다 */
+test("sync: 0건 응답이면 잠시 뒤 다시 받는다", async () => {
+  const list = JSON.parse(await readFile(join(PACKAGE_ROOT, "sample", "gov24_serviceList.json"), "utf8")).data;
+  const conds = JSON.parse(await readFile(join(PACKAGE_ROOT, "sample", "gov24_supportConditions.json"), "utf8")).data;
+  let listCalls = 0;
+  const srv = createServer((req, res) => {
+    const u = new URL(req.url!, "http://x");
+    const send = (o: unknown) => res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(o));
+    if (u.pathname.endsWith("serviceList") && ++listCalls === 1) return send({ page: 1, perPage: 500, totalCount: 0, data: [] });
+    const rows = u.pathname.endsWith("serviceList") ? list : conds;
+    return send({ page: 1, perPage: 500, totalCount: rows.length, data: rows });
+  });
+  await new Promise<void>((r) => srv.listen(0, r));
+  const port = (srv.address() as any).port;
+  const dir = await mkdtemp(join(tmpdir(), "kbm-sync-empty-"));
+  const code = await new Promise<number>((resolve) => {
+    const child = spawn(process.execPath, [join(PACKAGE_ROOT, "dist", "src", "cli.js"), "sync"], {
+      env: {
+        ...process.env,
+        SUBSIDY_MCP_DATA_DIR: dir,
+        GOV24_BASE_URL: `http://localhost:${port}/gov24`,
+        DATA_GO_KR_SERVICE_KEY: "k",
+        YOUTH_POLICY_API_KEY: "",
+        SCHOLARSHIP_CSV: "",
+        SUBSIDY_MCP_EMPTY_RETRY_MS: "10",
+      },
+      stdio: "ignore",
+    });
+    child.on("exit", (c) => resolve(c ?? -1));
+  });
+  srv.close();
+  assert.equal(code, 0);
+  assert.ok(listCalls >= 2, "0건 뒤에 다시 불러야 함");
+  const cache = JSON.parse(await readFile(join(dir, "benefits.json"), "utf8"));
+  assert.equal(cache.sources.gov24.count, list.length);
+});

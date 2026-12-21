@@ -3,8 +3,37 @@
  * - sessions: MCP 연결(initialize) 수. 대화를 새로 열 때마다 하나씩 생긴다
  * - calls: 도구 호출 수 (도구별)
  * - clients: 연결한 프로그램 이름별 연결 수 (예: claude-ai, claude-code)
+ * - people / bots / checks: 위 숫자를 "사람이 쓰는 앱", "목록·점검 봇", "우리 점검"으로 나눈 것
+ *   people.searches 가 실제 사람이 조건을 넣고 찾은 횟수다
  */
+import { createHash } from "node:crypto";
 import { todayKST } from "./util.js";
+
+/** 사람이 대화하며 쓰는 MCP 앱의 clientInfo.name (소문자, 앞부분 일치) */
+const PEOPLE_APPS = [
+  "claude-ai", "claude-code", "claude desktop", "cursor", "visual studio code", "vscode", "windsurf", "openai-mcp", "chatgpt",
+  "cline", "roo", "continue", "zed", "goose", "lm-studio", "librechat", "raycast", "msty", "5ire", "cherry", "chatwise", "jan",
+];
+/** 우리 점검 스크립트가 쓰는 clientInfo.name. 점검할 때는 이 이름으로 연결해야 실제 사용자 수에 섞이지 않는다 */
+export const CHECK_CLIENT = "kbm-check";
+/** 실제로 무언가를 찾는 도구. data_status 는 상태 확인이라 검색에 넣지 않는다 */
+const SEARCH_TOOLS = new Set(["find_benefits", "search_benefits", "get_benefit_detail"]);
+
+export type Kind = "people" | "bots" | "checks";
+
+export function classifyClient(name: string): Kind {
+  const n = name.toLowerCase();
+  if (n === CHECK_CLIENT || n === "test" || n.includes("inspector")) return "checks";
+  return PEOPLE_APPS.some((p) => n.startsWith(p)) ? "people" : "bots";
+}
+
+interface Group {
+  sessions: number;
+  /** 진짜 도구를 조건을 넣고 부른 횟수 */
+  searches: number;
+  /** 그 밖의 도구 호출 (없는 도구 이름, 빈 조건, data_status) */
+  otherCalls: number;
+}
 
 interface Day {
   sessions: number;
@@ -15,6 +44,11 @@ interface Day {
   webFrom?: Record<string, number>;
   calls: Record<string, number>;
   clients: Record<string, number>;
+  people?: Group;
+  bots?: Group;
+  checks?: Group;
+  /** 도구 호출이 어느 연결에서 왔는지 못 맞춘 것 (연결 없이 바로 호출) */
+  unmatched?: Group;
 }
 
 const days = new Map<string, Day>();
@@ -35,10 +69,35 @@ const bump = (o: Record<string, number>, k: string) => {
   if (Object.keys(o).length >= 50 && !(k in o)) k = "other";
   o[k] = (o[k] ?? 0) + 1;
 };
+const group = (d: Day, k: Kind | "unmatched"): Group => (d[k] ??= { sessions: 0, searches: 0, otherCalls: 0 });
 
-/** JSON-RPC 본문(하나 또는 배열)을 보고 센다 */
-export function recordRpc(body: unknown) {
+/**
+ * 상태 없는 서버라 도구 호출에는 연결 이름이 없다. 그래서 같은 곳(IP+User-Agent)에서
+ * 30분 안에 연결한 앱의 종류를 메모리에만 잠깐 기억한다. 원래 값은 남기지 않고 해시만 쓴다.
+ */
+const recent = new Map<string, { kind: Kind; at: number }>();
+const REMEMBER_MS = 30 * 60_000;
+const salt = Math.random().toString(36);
+const keyOf = (src?: { ip?: string; ua?: string }) =>
+  src?.ip ? createHash("sha256").update(salt + src.ip + "|" + (src.ua ?? "")).digest("base64url").slice(0, 16) : "";
+
+function remember(k: string, kind: Kind) {
+  if (!k) return;
+  const now = Date.now();
+  recent.set(k, { kind, at: now });
+  if (recent.size > 5000) for (const [x, v] of recent) if (now - v.at > REMEMBER_MS || recent.size > 4000) recent.delete(x);
+}
+function recall(k: string): Kind | undefined {
+  const v = k ? recent.get(k) : undefined;
+  return v && Date.now() - v.at <= REMEMBER_MS ? v.kind : undefined;
+}
+
+const hasArgs = (a: unknown) => !!a && typeof a === "object" && Object.values(a).some((v) => v !== undefined && v !== null && v !== "" && !(Array.isArray(v) && !v.length));
+
+/** JSON-RPC 본문(하나 또는 배열)을 보고 센다. src 는 같은 곳의 연결과 호출을 잇는 데만 쓴다 */
+export function recordRpc(body: unknown, src?: { ip?: string; ua?: string }) {
   const msgs = Array.isArray(body) ? body : [body];
+  const k = keyOf(src);
   for (const m of msgs) {
     if (!m || typeof m !== "object") continue;
     const { method, params } = m as { method?: string; params?: any };
@@ -47,15 +106,39 @@ export function recordRpc(body: unknown) {
       d.sessions++;
       const name = String(params?.clientInfo?.name ?? "unknown").replace(/[^\w.\- ]/g, "").slice(0, 40) || "unknown";
       bump(d.clients, name);
+      const kind = classifyClient(name);
+      group(d, kind).sessions++;
+      remember(k, kind);
     } else if (method === "tools/call") {
+      const d = day();
       const tool = String(params?.name ?? "unknown").replace(/[^\w]/g, "").slice(0, 40) || "unknown";
-      bump(day().calls, tool);
+      bump(d.calls, tool);
+      const g = group(d, recall(k) ?? "unmatched");
+      if (SEARCH_TOOLS.has(tool) && hasArgs(params?.arguments)) g.searches++;
+      else g.otherCalls++;
     }
   }
 }
 
 export function usageSnapshot() {
-  return { startedAt, days: Object.fromEntries([...days.entries()].sort()) };
+  const sorted = [...days.entries()].sort();
+  const last7 = sorted.slice(-7).map(([, d]) => d);
+  const sum = (f: (d: Day) => number | undefined) => last7.reduce((s, d) => s + (f(d) ?? 0), 0);
+  return {
+    startedAt,
+    /** 서버가 켜진 뒤 최근 7일 합계. 실제 사람 검색 = 사람 앱 검색 + 웹 검색 */
+    last7: {
+      peopleSearches: sum((d) => d.people?.searches) + sum((d) => d.webSearches),
+      mcpPeopleSearches: sum((d) => d.people?.searches),
+      webSearches: sum((d) => d.webSearches),
+      webNewUsers: sum((d) => d.webNewUsers),
+      peopleSessions: sum((d) => d.people?.sessions),
+      botSessions: sum((d) => d.bots?.sessions),
+      checkSessions: sum((d) => d.checks?.sessions),
+      unmatchedSearches: sum((d) => d.unmatched?.searches),
+    },
+    days: Object.fromEntries(sorted),
+  };
 }
 
 /** 웹 화면 검색. first = 이 브라우저에서 처음 찾는 것 (브라우저에 표시만 남기고 서버는 번호를 받지 않는다) */

@@ -179,7 +179,7 @@ export function startHttp(holder: DataHolder, port: number, log: Log) {
         chunks.push(ch as Buffer);
       }
       const body = JSON.parse(Buffer.concat(chunks).toString("utf8") || "null");
-      recordRpc(body);
+      recordRpc(body, { ip: clientIp(req), ua: String(req.headers["user-agent"] ?? "").slice(0, 200) });
       // 상태 없는 모드: 요청마다 서버와 전송 계층을 새로 만든다 (데이터는 공유)
       const server = createServer(holder);
       const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });

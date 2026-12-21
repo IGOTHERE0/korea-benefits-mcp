@@ -10,7 +10,7 @@ import { fetchGov24Detail, mergeGov24Detail } from "./sources/gov24.js";
 import { configFromEnv } from "./sync.js";
 import { runFind } from "./web.js";
 
-export const VERSION = "0.3.4";
+export const VERSION = "0.3.5";
 
 /** 캐시 파일이 바뀌면 다시 읽는다 */
 export class DataHolder {

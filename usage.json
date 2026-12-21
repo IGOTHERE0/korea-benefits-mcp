@@ -145,10 +145,87 @@
    "mcpindex-trust": 1,
    "agentgid-catalog": 1,
    "RankSharkBot": 1,
-   "kitscout-live-check": 1
+   "kitscout-live-check": 1,
+   "kbm-check": 1,
+   "factanker-probe": 1,
+   "AnthropicClaudeAI": 1,
+   "brando-mcp-health-check": 1
   },
   "webSearches": 0,
   "webNewUsers": 0,
-  "webFrom": {}
+  "webFrom": {},
+  "bots": {
+   "sessions": 12,
+   "searches": 0,
+   "otherCalls": 0
+  },
+  "checks": {
+   "sessions": 1,
+   "searches": 0,
+   "otherCalls": 0
+  },
+  "unmatched": {
+   "sessions": 0,
+   "searches": 1,
+   "otherCalls": 0
+  }
+ },
+ "2026-12-22": {
+  "sessions": 121,
+  "calls": {},
+  "clients": {
+   "mcptry-health-check": 2,
+   "botsrated-mcp-probe": 1,
+   "sniffmcp-crawler": 1,
+   "claude-code": 1,
+   "mcpbeat": 28,
+   "glimind-probe": 27,
+   "moonglade-shadows": 1,
+   "alalanet-prober": 14,
+   "glama": 5,
+   "contextdog": 6,
+   "callboard-check": 1,
+   "ainet-probe": 5,
+   "catalog-inspect": 1,
+   "HorizontalProbe": 1,
+   "addrbook-probe": 1,
+   "mcpcheck": 1,
+   "agent-collector": 2,
+   "SealKeeper": 1,
+   "histor": 1,
+   "teppi-probe": 1,
+   "Stream": 1,
+   "agentgid-catalog": 1,
+   "RankSharkBot": 1,
+   "mcp2-research": 1,
+   "rabax-probe": 1,
+   "registry-census": 1,
+   "breakpass-research": 1,
+   "mcp-radar": 1,
+   "every-mcp-probe": 1,
+   "mcp": 2,
+   "factanker-probe": 1,
+   "agentsindex-probe": 1,
+   "AnthropicClaudeAI": 1,
+   "dexby": 1,
+   "atpp-scan": 1,
+   "AgentWebCensus": 1,
+   "plug.directory-prober": 1,
+   "Agensus-Probe": 1,
+   "NestDaddy MCP Directory": 1
+  },
+  "webSearches": 0,
+  "webNewUsers": 0,
+  "webFrom": {},
+  "people": {
+   "sessions": 1,
+   "searches": 0,
+   "otherCalls": 0
+  },
+  "bots": {
+   "sessions": 120,
+   "searches": 0,
+   "otherCalls": 0
+  }
  }
 }

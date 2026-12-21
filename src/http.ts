@@ -78,6 +78,14 @@ function clientIp(req: IncomingMessage): string {
   return req.socket.remoteAddress ?? "unknown";
 }
 
+/** 사용량에서 연결과 도구 호출을 잇는 데만 쓰는 원래 주소 (해시로만 쓰므로 조작돼도 숫자만 어긋난다).
+ *  Render 같은 앞단 프록시 뒤에서는 소켓 주소가 프록시 것이라 요청마다 달라진다 */
+function linkIp(req: IncomingMessage): string {
+  const h = req.headers;
+  const f = String(h["true-client-ip"] ?? h["cf-connecting-ip"] ?? h["x-forwarded-for"] ?? "").split(",")[0].trim();
+  return f || req.socket.remoteAddress || "unknown";
+}
+
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
 async function landing(req: IncomingMessage, holder: DataHolder): Promise<string> {
@@ -179,7 +187,7 @@ export function startHttp(holder: DataHolder, port: number, log: Log) {
         chunks.push(ch as Buffer);
       }
       const body = JSON.parse(Buffer.concat(chunks).toString("utf8") || "null");
-      recordRpc(body, { ip: clientIp(req), ua: String(req.headers["user-agent"] ?? "").slice(0, 200) });
+      recordRpc(body, { ip: linkIp(req), ua: String(req.headers["user-agent"] ?? "").slice(0, 200) });
       // 상태 없는 모드: 요청마다 서버와 전송 계층을 새로 만든다 (데이터는 공유)
       const server = createServer(holder);
       const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });

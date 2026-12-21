@@ -71,6 +71,18 @@ test("HTTP 모드: initialize 와 tools/list", async () => {
     assert.equal(list.result.tools.length, 4);
     const call = await post({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "search_benefits", arguments: { query: "월세" } } });
     assert.match(call.result.content[0].text, /청년 월세/);
+    // 실제 MCP 클라이언트는 받은 세션 번호를 다시 보내므로, 도구 호출이 그 연결 종류(여기선 우리 점검)로 세진다
+    const { StreamableHTTPClientTransport } = await import("@modelcontextprotocol/sdk/client/streamableHttp.js");
+    const c = new Client({ name: "kbm-check", version: "0" });
+    const tr = new StreamableHTTPClientTransport(new URL(`http://localhost:${port}/mcp`));
+    await c.connect(tr);
+    assert.match(String(tr.sessionId), /^checks-/);
+    await c.callTool({ name: "search_benefits", arguments: { query: "장학금" } });
+    await c.close().catch(() => {});
+    const stats = await fetch(`http://localhost:${port}/stats`).then((r) => r.json() as Promise<any>);
+    const today = Object.values(stats.days).pop() as any;
+    assert.equal(today.checks.searches, 1);
+    assert.equal(today.bots.sessions, 1);
     const health = await fetch(`http://localhost:${port}/healthz`).then((r) => r.text());
     assert.equal(health, "ok");
     const page = await fetch(`http://localhost:${port}/`).then((r) => r.text());

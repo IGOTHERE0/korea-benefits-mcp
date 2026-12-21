@@ -6,7 +6,7 @@
  * - people / bots / checks: 위 숫자를 "사람이 쓰는 앱", "목록·점검 봇", "우리 점검"으로 나눈 것
  *   people.searches 가 실제 사람이 조건을 넣고 찾은 횟수다
  */
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { todayKST } from "./util.js";
 
 /** 사람이 대화하며 쓰는 MCP 앱의 clientInfo.name (소문자, 앞부분 일치) */
@@ -94,10 +94,21 @@ function recall(k: string): Kind | undefined {
 
 const hasArgs = (a: unknown) => !!a && typeof a === "object" && Object.values(a).some((v) => v !== undefined && v !== null && v !== "" && !(Array.isArray(v) && !v.length));
 
-/** JSON-RPC 본문(하나 또는 배열)을 보고 센다. src 는 같은 곳의 연결과 호출을 잇는 데만 쓴다 */
-export function recordRpc(body: unknown, src?: { ip?: string; ua?: string }) {
+/** 연결할 때 돌려주는 Mcp-Session-Id. 앞머리에 연결 종류만 담는다 (예: people-3f2a…). 서버는 이 번호를 기억하지 않는다 */
+export const sessionIdFor = (kind: Kind) => `${kind}-${randomUUID()}`;
+const kindFromSid = (sid?: string): Kind | undefined => {
+  const m = /^(people|bots|checks)-/.exec(sid ?? "");
+  return m ? (m[1] as Kind) : undefined;
+};
+
+/**
+ * JSON-RPC 본문(하나 또는 배열)을 보고 센다. 연결(initialize)이면 그 종류를 돌려준다.
+ * 도구 호출의 종류는 클라이언트가 다시 보내는 Mcp-Session-Id(src.sid)로, 없으면 같은 곳(src.ip+ua)으로 맞춘다
+ */
+export function recordRpc(body: unknown, src?: { ip?: string; ua?: string; sid?: string }): Kind | undefined {
   const msgs = Array.isArray(body) ? body : [body];
   const k = keyOf(src);
+  let initKind: Kind | undefined;
   for (const m of msgs) {
     if (!m || typeof m !== "object") continue;
     const { method, params } = m as { method?: string; params?: any };
@@ -109,15 +120,17 @@ export function recordRpc(body: unknown, src?: { ip?: string; ua?: string }) {
       const kind = classifyClient(name);
       group(d, kind).sessions++;
       remember(k, kind);
+      initKind = kind;
     } else if (method === "tools/call") {
       const d = day();
       const tool = String(params?.name ?? "unknown").replace(/[^\w]/g, "").slice(0, 40) || "unknown";
       bump(d.calls, tool);
-      const g = group(d, recall(k) ?? "unmatched");
+      const g = group(d, kindFromSid(src?.sid) ?? recall(k) ?? "unmatched");
       if (SEARCH_TOOLS.has(tool) && hasArgs(params?.arguments)) g.searches++;
       else g.otherCalls++;
     }
   }
+  return initKind;
 }
 
 export function usageSnapshot() {

@@ -39,14 +39,39 @@ const JOB_TARGETS: { re: RegExp; label: string; anyOf?: string[] }[] = [
   { re: /운전\s*기사|택시\s*(?:기사|운수|종사|운전)|화물\s*(?:운송|자동차|차\s*운전)|버스\s*기사|대리운전|운수\s*종사/, label: "운수 종사자" },
 ];
 
-/** 이 사업이 특정 직업·자격 대상으로 보이는데 내 조건에 그 직업이 없으면 그 이름 */
-export function jobTargetMismatch(b: Pick<Benefit, "title" | "target"> & { eligibility?: Benefit["eligibility"] }, p?: Profile): string | undefined {
+type JobBenefit = Pick<Benefit, "title" | "target"> & { eligibility?: Benefit["eligibility"] };
+
+/** 사업 글에서만 정해지는 값은 한 번만 계산한다 (무료 서버 CPU가 0.15개라 검색마다 다시 하면 느리다) */
+const jobHits = new WeakMap<object, typeof JOB_TARGETS>();
+const amounts = new WeakMap<Benefit, { amount?: AmountInfo; hint?: string }>();
+
+function amountOf(b: Benefit) {
+  let v = amounts.get(b);
+  if (!v) {
+    const amount = parseAmount(b);
+    v = { amount, hint: amount ? undefined : amountHint(b) };
+    amounts.set(b, v);
+  }
+  return v;
+}
+
+function jobTargetsOf(b: JobBenefit) {
+  const known = jobHits.get(b);
+  if (known) return known;
   // 제목, 지원 대상 앞부분, 원문의 특정·추가 자격 앞부분만 본다 (본문 전체는 다른 사람 이야기가 섞여 잘못 걸린다)
   const quals = (b.eligibility?.notes ?? []).filter((n) => /^(특정 자격|추가 자격)/.test(n)).map((n) => n.slice(0, 120));
   const text = `${b.title} ${(b.target || "").slice(0, 200)} ${quals.join(" ")}`;
+  const hits = JOB_TARGETS.filter((j) => j.re.test(text));
+  jobHits.set(b, hits);
+  return hits;
+}
+
+/** 이 사업이 특정 직업·자격 대상으로 보이는데 내 조건에 그 직업이 없으면 그 이름 */
+export function jobTargetMismatch(b: JobBenefit, p?: Profile): string | undefined {
+  const hits = jobTargetsOf(b);
+  if (!hits.length) return undefined;
   const tags = p ? profileTags(p).tags : new Set<string>();
-  for (const j of JOB_TARGETS) {
-    if (!j.re.test(text)) continue;
+  for (const j of hits) {
     if (j.anyOf?.some((t) => tags.has(t))) continue;
     return j.label;
   }
@@ -113,9 +138,8 @@ export function rankOne(r: MatchResult, opts: RankOptions = {}): RankInfo {
   else why.push(`확인할 조건 ${open.length}개`);
   if (job) why.push(`${job} 대상으로 보여 점수를 낮춤`);
 
-  const amount = parseAmount(r.benefit);
+  const { amount, hint } = amountOf(r.benefit);
   let money: number;
-  const hint = amount ? undefined : amountHint(r.benefit);
   if (amount) {
     money = amount.kind === "loan" ? Math.min(moneyPoints(amount.yearWon * 0.05), moneyPoints(LOAN_CAP_WON)) : moneyPoints(amount.yearWon);
     if (amount.kind === "loan") why.push("대출·보증은 갚아야 하는 돈이라 금액 점수를 낮게 침");
@@ -156,7 +180,8 @@ export function rankOne(r: MatchResult, opts: RankOptions = {}): RankInfo {
 }
 
 export function rankResults(results: MatchResult[], opts: RankOptions = {}): RankedResult[] {
-  const ranked = results.map((r) => ({ ...r, rank: rankOne(r, opts) }));
+  const o = { ...opts, today: opts.today ?? todayKST() };
+  const ranked = results.map((r) => ({ ...r, rank: rankOne(r, o) }));
   ranked.sort((a, b) => b.rank.total - a.rank.total);
   return ranked;
 }

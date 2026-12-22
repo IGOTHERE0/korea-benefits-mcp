@@ -10,7 +10,7 @@ import { fetchGov24Detail, mergeGov24Detail } from "./sources/gov24.js";
 import { configFromEnv } from "./sync.js";
 import { runFind } from "./web.js";
 
-export const VERSION = "0.3.7";
+export const VERSION = "0.3.8";
 
 /** 캐시 파일이 바뀌면 다시 읽는다 */
 export class DataHolder {
@@ -53,8 +53,9 @@ export function createServer(holder = new DataHolder()): McpServer {
     {
       title: "내 조건으로 지원금 찾기",
       description:
-        "나이, 지역, 소득, 가구 형태, 학생·취업 상태 같은 조건을 넣으면 받을 수 있을 만한 정부 지원금, 청년정책, 장학금을 찾아 받을 금액·조건이 맞는 정도·마감까지 남은 기간을 합친 점수로 1순위부터 보여 줍니다. 결과의 금액은 원문에서 자동으로 읽은 대략값이고, 못 읽은 것은 '금액 미정'으로 나옵니다. " +
-        "모르는 항목은 비워 두세요. 비운 항목에 걸린 지원은 '확인 필요'로 함께 나옵니다.",
+        "Finds Korean government subsidies, youth policies and scholarships the user may qualify for in Korea Benefits Finder(지원금 찾기), from age, region, income, household and student or job status. " +
+        "Results are ranked by estimated amount, how well the conditions match and days until the deadline. Amounts are read automatically from the source text and are approximate; '금액 미정' means the amount could not be read. " +
+        "Leave unknown fields empty: programs that depend on them are returned as '확인 필요' (needs checking). Results are in Korean.",
       inputSchema: {
         age: z.number().int().min(0).max(120).optional().describe("만 나이"),
         sex: z.enum(["male", "female"]).optional(),
@@ -86,7 +87,7 @@ export function createServer(holder = new DataHolder()): McpServer {
         limit: z.number().int().min(1).max(50).optional().describe("보여 줄 개수 (기본 15)"),
         offset: z.number().int().min(0).optional().describe("건너뛸 개수 (다음 쪽 보기)"),
       },
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      annotations: { title: "내 조건으로 지원금 찾기", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     async (a) => {
       const data = await holder.get();
@@ -117,7 +118,8 @@ export function createServer(holder = new DataHolder()): McpServer {
     "search_benefits",
     {
       title: "지원금·청년정책·장학금 검색",
-      description: "이름이나 주제 단어로 정부 지원금, 청년정책, 장학금을 찾습니다. 예: '월세', '국가장학금', '취업 장려금'. 지역으로 좁힐 수 있습니다.",
+      description:
+        "Searches Korean government subsidies, youth policies and scholarships by name or topic in Korea Benefits Finder(지원금 찾기). Use Korean keywords such as '월세' (rent), '국가장학금' (national scholarship) or '취업 장려금' (job incentive). Can be narrowed by region.",
       inputSchema: {
         query: z.string().min(1).describe("찾을 단어 (띄어쓰기로 여러 개)"),
         sources: z.array(sourceEnum).optional(),
@@ -126,7 +128,7 @@ export function createServer(holder = new DataHolder()): McpServer {
         limit: z.number().int().min(1).max(50).optional(),
         offset: z.number().int().min(0).optional(),
       },
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      annotations: { title: "지원금·청년정책·장학금 검색", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     async (a) => {
       const data = await holder.get();
@@ -141,9 +143,10 @@ export function createServer(holder = new DataHolder()): McpServer {
     "get_benefit_detail",
     {
       title: "지원 항목 상세 보기",
-      description: "find_benefits 나 search_benefits 결과의 id(예: gov24:000000000001, youth:R2025..., scholarship:123)로 지원 대상, 선정 기준, 지원 내용, 신청 방법, 서류, 링크를 보여 줍니다.",
+      description:
+        "Shows who can apply, selection criteria, support details, how to apply, required documents and links for one program in Korea Benefits Finder(지원금 찾기). Takes an id returned by find_benefits or search_benefits, such as gov24:000000000001, youth:R2025... or scholarship:123.",
       inputSchema: { id: z.string().min(3).describe("항목 id") },
-      annotations: { readOnlyHint: true, openWorldHint: true },
+      annotations: { title: "지원 항목 상세 보기", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },
     async ({ id }) => {
       const data = await holder.get();
@@ -167,9 +170,9 @@ export function createServer(holder = new DataHolder()): McpServer {
     "data_status",
     {
       title: "데이터 상태",
-      description: "어떤 출처의 데이터가 몇 건, 언제 기준으로 들어 있는지, 샘플인지 알려 줍니다.",
+      description: "Reports how many records Korea Benefits Finder(지원금 찾기) holds from each source, their date, and whether any are sample data.",
       inputSchema: {},
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      annotations: { title: "데이터 상태", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     async () => {
       const data = await holder.get();

@@ -320,6 +320,26 @@ test("웹 입력: 모르는 값은 버리고 빈 체크 목록은 '답함'으로
   assert.equal(p.special, undefined);
   assert.equal(p.married, undefined);
 });
+test("웹 검색: 입력 화면·우리 점검·스크립트를 나눠 센다", async () => {
+  const { recordWeb, usageSnapshot, classifyWeb } = await import("../src/usage.js");
+  const phone = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1";
+  const host = "korea-benefits-mcp.onrender.com";
+  assert.equal(classifyWeb(undefined, { ua: phone, fromHost: host, host }), "page");
+  assert.equal(classifyWeb("kbmcheck", { ua: phone, fromHost: host, host }), "check");
+  assert.equal(classifyWeb(undefined, { ua: "Mozilla/5.0 HeadlessChrome/140", fromHost: host, host }), "check");
+  assert.equal(classifyWeb(undefined, { ua: phone, fromHost: "other.app", host }), "script");
+  assert.equal(classifyWeb(undefined, { ua: "node", host }), "script");
+  const before = usageSnapshot().last7;
+  recordWeb(true, "s1", { ua: phone, fromHost: host, host });
+  recordWeb(false, undefined, { ua: phone, fromHost: host, host, offset: 15 });
+  recordWeb(false, undefined, { ua: "python-requests/2.3", host });
+  const after = usageSnapshot().last7;
+  assert.equal(after.webPageSearches - before.webPageSearches, 1);
+  assert.equal(after.webScriptSearches - before.webScriptSearches, 1);
+  assert.equal(after.peopleSearches - before.peopleSearches, 1);
+  const days = Object.values(usageSnapshot().days) as any[];
+  assert.ok(days[days.length - 1].webScripts["python-requests@none"] >= 1);
+});
 test("웹 새 사용자: 링크 from 값별로 센다", async () => {
   const { recordWeb, usageSnapshot } = await import("../src/usage.js");
   recordWeb(true, "shorts1");

@@ -1,8 +1,9 @@
 /** 웹 입력 화면: MCP를 모르는 사람도 조건을 넣어 바로 찾을 수 있게 */
 import type { Benefit, CacheFile, Profile, SourceKey } from "./types.js";
 import { SOURCE_LABEL } from "./types.js";
-import { applyStatus, evaluate, findForProfile, STATUS_LABEL } from "./engine.js";
+import { applyStatus, evaluate, findForProfile, prepareProfile, STATUS_LABEL } from "./engine.js";
 import { amountText, rankResults } from "./rank.js";
+import { todayKST } from "./util.js";
 
 /** MCP 도구와 웹이 같이 쓰는 찾기 */
 export function runFind(data: CacheFile, p: Profile, o: { sources?: SourceKey[]; includeClosed?: boolean; strict?: boolean; offset?: number; limit?: number }) {
@@ -14,9 +15,11 @@ export function runFind(data: CacheFile, p: Profile, o: { sources?: SourceKey[];
   let closedHidden = 0;
   if (!o.includeClosed) {
     const src = o.sources?.length ? new Set(o.sources) : undefined;
+    const today = todayKST();
+    const opts = { includeClosed: true, strict: o.strict, today, prepared: prepareProfile(p) };
     for (const b of data.benefits) {
       if (src && !src.has(b.source)) continue;
-      if (applyStatus(b) === "closed" && evaluate(b, p, { includeClosed: true, strict: o.strict })) closedHidden++;
+      if (applyStatus(b, today) === "closed" && evaluate(b, p, opts)) closedHidden++;
     }
   }
   return { results, shown, offset, closedHidden };

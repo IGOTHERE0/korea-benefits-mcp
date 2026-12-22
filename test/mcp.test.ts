@@ -22,7 +22,13 @@ const textOf = (r: any) => r.content.map((c: any) => c.text).join("\n");
 
 test("MCP: 도구 목록과 호출", async () => {
   const client = await connect();
-  const tools = (await client.listTools()).tools.map((t) => t.name).sort();
+  const listed = (await client.listTools()).tools;
+  // 카카오 PlayMCP 심사 조건: 표시 값 다섯 개를 모두 넣고, 설명은 1,024자 이내에 서비스 이름을 넣는다
+  for (const t of listed) {
+    for (const k of ["title", "readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"]) assert.ok(k in (t.annotations ?? {}), `${t.name}: ${k}`);
+    assert.ok(t.description!.length <= 1024 && t.description!.includes("Korea Benefits Finder(지원금 찾기)"), t.name);
+  }
+  const tools = listed.map((t) => t.name).sort();
   assert.deepEqual(tools, ["data_status", "find_benefits", "get_benefit_detail", "search_benefits"]);
 
   const found = textOf(await client.callTool({ name: "find_benefits", arguments: { age: 25, region: "서울", district: "강남구", employment: ["job_seeker"], median_income_percent: 45, household: ["single_person"], student: "none" } }));

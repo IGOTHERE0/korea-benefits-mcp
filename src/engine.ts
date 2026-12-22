@@ -113,7 +113,12 @@ export interface MatchOptions {
   includeClosed?: boolean;
   strict?: boolean;
   today?: string;
+  /** 여러 항목을 판정할 때 한 번만 계산해 넘긴다 */
+  prepared?: PreparedProfile;
 }
+
+type PreparedProfile = ReturnType<typeof prepareProfile>;
+export const prepareProfile = (p: Profile) => ({ ...profileTags(p), sido: normalizeSido(p.sido) });
 
 function keywordTokens(q?: string): string[] {
   return (q ?? "")
@@ -167,7 +172,7 @@ export function evaluate(b: Benefit, p: Profile, opts: MatchOptions = {}): Match
   let score = 0;
   let maybe = false;
   const e = b.eligibility;
-  const { tags, answered } = profileTags(p);
+  const { tags, answered, sido } = opts.prepared ?? prepareProfile(p);
 
   // 신청 기간
   const status = applyStatus(b, today);
@@ -183,7 +188,6 @@ export function evaluate(b: Benefit, p: Profile, opts: MatchOptions = {}): Match
   }
 
   // 지역
-  const sido = normalizeSido(p.sido);
   if (b.region.scope === "local") {
     if (sido) {
       if (!b.region.sido.some((x) => sameSido(x, sido))) return undefined;
@@ -368,9 +372,10 @@ export function evaluate(b: Benefit, p: Profile, opts: MatchOptions = {}): Match
 export function findForProfile(all: Benefit[], p: Profile, opts: MatchOptions = {}) {
   const sources = opts.sources?.length ? new Set(opts.sources) : undefined;
   const results: MatchResult[] = [];
+  const o = { ...opts, today: opts.today ?? todayKST(), prepared: prepareProfile(p) };
   for (const b of all) {
     if (sources && !sources.has(b.source)) continue;
-    const r = evaluate(b, p, opts);
+    const r = evaluate(b, p, o);
     if (r) results.push(r);
   }
   // 점수 순. '확인 필요'는 점수에서 이미 감점되어 있어 대체로 뒤로 간다

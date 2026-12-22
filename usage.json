@@ -227,5 +227,69 @@
    "searches": 0,
    "otherCalls": 0
   }
+ },
+ "2026-12-23": {
+  "sessions": 97,
+  "calls": {
+   "find_benefits": 65,
+   "search_benefits": 15,
+   "data_status": 8,
+   "__verifymcp_auth_probe_d12594db9fae46e8_": 1
+  },
+  "clients": {
+   "talaria-catalog": 1,
+   "kbm-check": 2,
+   "alalanet-prober": 11,
+   "botsrated-mcp-probe": 1,
+   "smartbench-quality-probe": 2,
+   "waypoint-evaluator": 1,
+   "beyond-probe": 1,
+   "serverdex-probe": 1,
+   "mcpbeat": 22,
+   "anlyon-radar-indexer": 1,
+   "quire": 1,
+   "glimind-probe": 16,
+   "Wayfinder": 1,
+   "mcp": 2,
+   "codexguild-catalog-review": 1,
+   "mcptry-health-check": 1,
+   "door-check": 2,
+   "haedulge-bench": 2,
+   "contextdog": 4,
+   "ainet-probe": 4,
+   "glama": 3,
+   "mcp-client": 1,
+   "protogrid-probe": 1,
+   "histor": 1,
+   "verifymcp-probe": 3,
+   "HorizontalProbe": 1,
+   "aether-radar": 1,
+   "agent-collector": 1,
+   "mcp2-research": 1,
+   "catalog-inspect": 1,
+   "agentgid-catalog": 1,
+   "RankSharkBot": 1,
+   "every-mcp-probe": 1,
+   "catalog-probe": 1,
+   "agent-index": 1,
+   "factanker-probe": 1
+  },
+  "webSearches": 5,
+  "webNewUsers": 1,
+  "webFrom": {},
+  "bots": {
+   "sessions": 95,
+   "searches": 0,
+   "otherCalls": 1
+  },
+  "checks": {
+   "sessions": 2,
+   "searches": 80,
+   "otherCalls": 8
+  },
+  "webBy": {
+   "page": 3,
+   "pageMore": 2
+  }
  }
 }

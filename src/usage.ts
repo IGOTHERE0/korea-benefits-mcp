@@ -42,6 +42,10 @@ interface Day {
   webNewUsers?: number;
   /** 링크의 ?from= 값별 새 사용자 수 (예: 쇼츠 고정 댓글 링크) */
   webFrom?: Record<string, number>;
+  /** 웹 검색을 온 곳별로: page(입력 화면, 첫 쪽) / pageMore(다음 쪽) / check(우리 점검) / script(그 밖) */
+  webBy?: Record<string, number>;
+  /** script 로 센 것의 프로그램 이름@보낸 사이트 */
+  webScripts?: Record<string, number>;
   calls: Record<string, number>;
   clients: Record<string, number>;
   people?: Group;
@@ -139,10 +143,13 @@ export function usageSnapshot() {
   const sum = (f: (d: Day) => number | undefined) => last7.reduce((s, d) => s + (f(d) ?? 0), 0);
   return {
     startedAt,
-    /** 서버가 켜진 뒤 최근 7일 합계. 실제 사람 검색 = 사람 앱 검색 + 웹 검색 */
+    /** 서버가 켜진 뒤 최근 7일 합계. 실제 사람 검색 = 사람 앱 검색 + 입력 화면 첫 쪽 검색 (v0.3.7 전 날짜의 웹 검색은 출처를 몰라 빠진다) */
     last7: {
-      peopleSearches: sum((d) => d.people?.searches) + sum((d) => d.webSearches),
+      peopleSearches: sum((d) => d.people?.searches) + sum((d) => d.webBy?.page),
       mcpPeopleSearches: sum((d) => d.people?.searches),
+      webPageSearches: sum((d) => d.webBy?.page),
+      webScriptSearches: sum((d) => d.webBy?.script),
+      webCheckSearches: sum((d) => d.webBy?.check),
       webSearches: sum((d) => d.webSearches),
       webNewUsers: sum((d) => d.webNewUsers),
       peopleSessions: sum((d) => d.people?.sessions),
@@ -154,10 +161,43 @@ export function usageSnapshot() {
   };
 }
 
+export interface WebSrc {
+  ua?: string;
+  /** Origin 또는 Referer 의 호스트 */
+  fromHost?: string;
+  /** 이 서버의 호스트 */
+  host?: string;
+  /** 다음 쪽 보기면 0보다 크다 */
+  offset?: number;
+}
+const SCRIPT_UA = /headless|bot|crawl|spider|python|curl|wget|node|undici|axios|go-http|java|okhttp|httpx|aiohttp|postman|insomnia|deno|bun\//i;
+
+/**
+ * 웹 검색이 어디서 왔는지 나눈다. 원래 값은 남기지 않는다.
+ * - page: 이 서버의 입력 화면을 연 브라우저 (사람)
+ * - check: 우리 점검 (?from=kbm…, 또는 화면 없는 브라우저)
+ * - script: 그 밖 (다른 사이트·앱·스크립트가 /api/find 를 직접 부름)
+ */
+export function classifyWeb(from: unknown, src?: WebSrc): "page" | "check" | "script" {
+  const ua = src?.ua ?? "";
+  if ((typeof from === "string" && from.toLowerCase().startsWith("kbm")) || /headlesschrome/i.test(ua)) return "check";
+  const sameSite = !!src?.fromHost && !!src?.host && src.fromHost === src.host;
+  return sameSite && /mozilla/i.test(ua) && !SCRIPT_UA.test(ua) ? "page" : "script";
+}
+
 /** 웹 화면 검색. first = 이 브라우저에서 처음 찾는 것 (브라우저에 표시만 남기고 서버는 번호를 받지 않는다) */
-export function recordWeb(first: boolean, from?: unknown) {
+export function recordWeb(first: boolean, from?: unknown, src?: WebSrc) {
   const d = day();
   d.webSearches = (d.webSearches ?? 0) + 1;
+  const kind = classifyWeb(from, src);
+  const by = (d.webBy ??= {});
+  if (kind === "page" && (src?.offset ?? 0) > 0) bump(by, "pageMore");
+  else bump(by, kind);
+  if (kind === "script") {
+    const agent = (src?.ua ?? "").split(/[\s/(]/)[0].replace(/[^\w.-]/g, "").slice(0, 20) || "none";
+    const site = (src?.fromHost ?? "").replace(/[^\w.-]/g, "").slice(0, 40) || "none";
+    bump((d.webScripts ??= {}), `${agent}@${site}`);
+  }
   if (first) {
     d.webNewUsers = (d.webNewUsers ?? 0) + 1;
     const f = typeof from === "string" ? from.replace(/[^\w-]/g, "").slice(0, 20) : "";

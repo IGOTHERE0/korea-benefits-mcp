@@ -1,9 +1,9 @@
-# 매일 00:20(KST) 서버의 /stats(익명 날짜별 횟수)를 받아 stats 브랜치의 usage.json에 쌓는다.
+# 매시간 20분에 서버의 /stats(익명 날짜별 횟수)를 받아 stats 브랜치의 usage.json에 쌓는다.
 # 서버 메모리는 재시작하면 비므로, 같은 날짜는 더 큰 값을 남긴다.
 name: usage-stats
 on:
   schedule:
-    - cron: "20 15 * * *"
+    - cron: "20 * * * *"   # 서버가 다시 시작되면 메모리 숫자가 비므로 자주 저장한다
   workflow_dispatch:
 permissions:
   contents: write
@@ -34,14 +34,14 @@ jobs:
               all[d] = { sessions: Math.max(old.sessions, v.sessions), calls: maxMerge(old.calls, v.calls), clients: maxMerge(old.clients, v.clients),
                 webSearches: Math.max(old.webSearches ?? 0, v.webSearches ?? 0), webNewUsers: Math.max(old.webNewUsers ?? 0, v.webNewUsers ?? 0), webFrom: maxMerge(old.webFrom, v.webFrom) };
               // 사람 앱 / 목록 봇 / 우리 점검 / 못 맞춘 호출 (v0.3.4부터)
-              for (const g of ["people", "bots", "checks", "unmatched"]) if (old[g] || v[g]) all[d][g] = maxMerge(old[g], v[g]);
+              for (const g of ["people", "bots", "checks", "unmatched", "webBy", "webScripts"]) if (old[g] || v[g]) all[d][g] = maxMerge(old[g], v[g]);
             }
             const sorted = Object.fromEntries(Object.entries(all).sort());
             fs.writeFileSync("usage.json", JSON.stringify(sorted, null, 1) + "\n");
             const total = Object.values(sorted).reduce((s, x) => s + x.sessions, 0);
             console.log("days", Object.keys(sorted).length, "sessions total", total);
             for (const [d, x] of Object.entries(sorted).slice(-7))
-              console.log(d, "실제 검색", (x.people?.searches ?? 0) + (x.webSearches ?? 0), "(MCP", x.people?.searches ?? 0, "+ 웹", x.webSearches ?? 0, ") 봇 연결", x.bots?.sessions ?? "-", "점검", x.checks?.searches ?? "-", "못 맞춤", x.unmatched?.searches ?? "-");
+              console.log(d, "실제 검색", (x.people?.searches ?? 0) + (x.webBy?.page ?? 0), "(MCP", x.people?.searches ?? 0, "+ 입력 화면", x.webBy?.page ?? 0, ") 웹 스크립트", x.webBy?.script ?? "-", " 봇 연결", x.bots?.sessions ?? "-", "점검", x.checks?.searches ?? "-", "못 맞춤", x.unmatched?.searches ?? "-");
           '
           git add usage.json
           git commit -m "사용량 $(date -u +%F)" || echo "no change"

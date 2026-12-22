@@ -155,7 +155,9 @@ export function startHttp(holder: DataHolder, port: number, log: Log) {
           res.writeHead(503).end();
           return;
         }
-        recordWeb(a?.first === true, a?.from);
+        const h = req.headers;
+        const hostOf = (u: unknown) => { try { return new URL(String(u)).host; } catch { return ""; } };
+        recordWeb(a?.first === true, a?.from, { ua: String(h["user-agent"] ?? ""), fromHost: hostOf(h.origin) || hostOf(h.referer), host: String(h.host ?? ""), offset: Number(a?.offset) || 0 });
         res.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }).end(JSON.stringify(webFind(data, a ?? {})));
       } catch (e) {
         log(`웹 찾기 오류: ${(e as Error).message}`);

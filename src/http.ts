@@ -1,5 +1,5 @@
 import { createServer as createHttpServer, IncomingMessage, ServerResponse } from "node:http";
-import { recordRpc, recordWeb, usageSnapshot } from "./usage.js";
+import { recordRpc, recordWeb, sessionIdFor, usageSnapshot } from "./usage.js";
 import { WEB_SCRIPT, WEB_STYLE, webFind, webForm } from "./web.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { createServer, DataHolder, VERSION } from "./server.js";
@@ -187,7 +187,9 @@ export function startHttp(holder: DataHolder, port: number, log: Log) {
         chunks.push(ch as Buffer);
       }
       const body = JSON.parse(Buffer.concat(chunks).toString("utf8") || "null");
-      recordRpc(body, { ip: linkIp(req), ua: String(req.headers["user-agent"] ?? "").slice(0, 200) });
+      const initKind = recordRpc(body, { ip: linkIp(req), ua: String(req.headers["user-agent"] ?? "").slice(0, 200), sid: String(req.headers["mcp-session-id"] ?? "") });
+      // 상태 없는 서버지만 연결 종류를 담은 세션 번호를 주면, 클라이언트가 다음 요청마다 다시 보내 도구 호출을 같은 연결로 셀 수 있다
+      if (initKind) res.setHeader("mcp-session-id", sessionIdFor(initKind));
       // 상태 없는 모드: 요청마다 서버와 전송 계층을 새로 만든다 (데이터는 공유)
       const server = createServer(holder);
       const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });

@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.IGOTHERE0/korea-benefits-mcp",
   "title": "Korea Benefits Finder (지원금 찾기)",
-  "description": "Find Korean government benefits, youth policies and scholarships that match your situation.",
+  "description": "Find Korean government subsidies, welfare benefits, youth policies & scholarships (정부 지원금 찾기).",
   "repository": {
     "url": "https://github.com/IGOTHERE0/korea-benefits-mcp",
     "source": "github"

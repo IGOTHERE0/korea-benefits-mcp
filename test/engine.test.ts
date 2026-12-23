@@ -280,6 +280,8 @@ test("익명 사용량: 사람 앱 검색과 목록 봇·우리 점검을 나눠
   const { recordRpc, usageSnapshot, classifyClient } = await import("../src/usage.js");
   assert.equal(classifyClient("claude-ai"), "people");
   assert.equal(classifyClient("Visual Studio Code"), "people");
+  assert.equal(classifyClient("PlayMCP"), "people");
+  assert.equal(classifyClient("playmcp-inspector"), "checks");
   assert.equal(classifyClient("mcpbeat"), "bots");
   assert.equal(classifyClient("glama"), "bots");
   assert.equal(classifyClient("kbm-check"), "checks");

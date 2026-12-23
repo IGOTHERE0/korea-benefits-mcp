@@ -13,6 +13,7 @@ import { todayKST } from "./util.js";
 const PEOPLE_APPS = [
   "claude-ai", "claude-code", "claude desktop", "cursor", "visual studio code", "vscode", "windsurf", "openai-mcp", "chatgpt",
   "cline", "roo", "continue", "zed", "goose", "lm-studio", "librechat", "raycast", "msty", "5ire", "cherry", "chatwise", "jan",
+  "playmcp", // 카카오 PlayMCP AI 채팅 (12-23 확인). 등록 화면의 "playmcp-inspector"는 아래에서 먼저 checks 로 빠진다
 ];
 /** 우리 점검 스크립트가 쓰는 clientInfo.name. 점검할 때는 이 이름으로 연결해야 실제 사용자 수에 섞이지 않는다 */
 export const CHECK_CLIENT = "kbm-check";

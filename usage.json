@@ -229,58 +229,59 @@
   }
  },
  "2026-12-23": {
-  "sessions": 190,
+  "sessions": 315,
   "calls": {
    "find_benefits": 65,
    "search_benefits": 66,
    "data_status": 8,
    "__verifymcp_auth_probe_d12594db9fae46e8_": 1,
    "get_benefit_detail": 41,
-   "mcp_check_probe_nonexistent_tool": 1
+   "mcp_check_probe_nonexistent_tool": 1,
+   "__mcp_index_nonexistent__": 1
   },
   "clients": {
    "talaria-catalog": 1,
    "kbm-check": 4,
-   "alalanet-prober": 13,
+   "alalanet-prober": 25,
    "botsrated-mcp-probe": 1,
-   "smartbench-quality-probe": 2,
+   "smartbench-quality-probe": 5,
    "waypoint-evaluator": 1,
    "beyond-probe": 1,
    "serverdex-probe": 1,
-   "mcpbeat": 26,
+   "mcpbeat": 49,
    "anlyon-radar-indexer": 1,
    "quire": 1,
    "glimind-probe": 16,
    "Wayfinder": 1,
-   "mcp": 4,
+   "mcp": 6,
    "codexguild-catalog-review": 1,
    "mcptry-health-check": 1,
    "door-check": 2,
    "haedulge-bench": 2,
-   "contextdog": 6,
-   "ainet-probe": 5,
-   "glama": 5,
+   "contextdog": 11,
+   "ainet-probe": 10,
+   "glama": 9,
    "mcp-client": 1,
-   "protogrid-probe": 1,
-   "histor": 1,
+   "protogrid-probe": 2,
+   "histor": 2,
    "verifymcp-probe": 3,
    "HorizontalProbe": 1,
    "aether-radar": 1,
-   "agent-collector": 2,
+   "agent-collector": 5,
    "mcp2-research": 1,
    "catalog-inspect": 1,
    "agentgid-catalog": 1,
-   "RankSharkBot": 2,
+   "RankSharkBot": 3,
    "every-mcp-probe": 1,
    "catalog-probe": 1,
    "agent-index": 1,
-   "factanker-probe": 2,
-   "claude-code": 14,
+   "factanker-probe": 3,
+   "claude-code": 29,
    "ajntX": 1,
    "AgentToolIndex": 1,
    "exodus": 1,
    "jsonry-probe": 1,
-   "PlayMCP": 19,
+   "PlayMCP": 26,
    "g4agents-probe": 1,
    "ProngBot": 1,
    "burs-ia-verificador": 1,
@@ -290,13 +291,13 @@
    "doesitmcp": 1,
    "CyberXYZ-MCP-Check": 1,
    "catalog-health": 2,
-   "SealKeeper": 1,
+   "SealKeeper": 3,
    "mcp-check": 1,
    "strand-mcp-probe": 1,
    "bots.st-checker": 1,
    "mcp-observatory": 1,
    "ps-mcp-tools-probe": 2,
-   "AnthropicClaudeAI": 2,
+   "AnthropicClaudeAI": 3,
    "Level AI directory check": 1,
    "bubble-discovery": 1,
    "agent2tool-survey": 1,
@@ -312,20 +313,20 @@
    "ventru-health": 1,
    "posthog-mcp-registry-probe": 28,
    "agentsieve-bot": 1,
-   "other": 17
+   "other": 51
   },
-  "webSearches": 5,
+  "webSearches": 33,
   "webNewUsers": 1,
   "webFrom": {},
   "people": {
-   "sessions": 35,
+   "sessions": 57,
    "searches": 1,
    "otherCalls": 0
   },
   "bots": {
-   "sessions": 154,
+   "sessions": 257,
    "searches": 2,
-   "otherCalls": 4
+   "otherCalls": 6
   },
   "checks": {
    "sessions": 4,
@@ -335,7 +336,46 @@
   "webBy": {
    "page": 3,
    "pageMore": 2,
-   "check": 1
+   "check": 1,
+   "script": 30
+  },
+  "webScripts": {
+   "none@none": 30
+  }
+ },
+ "2026-12-24": {
+  "sessions": 25,
+  "calls": {},
+  "clients": {
+   "catalog-check": 1,
+   "mcpbeat": 6,
+   "span-pipeline": 1,
+   "claude-code": 1,
+   "botsrated-mcp-probe": 1,
+   "mcphub-snapshot": 1,
+   "alalanet-prober": 3,
+   "quire": 1,
+   "AnthropicClaudeAI": 1,
+   "glimind-probe": 3,
+   "mcp-universe-census": 1,
+   "contextdog": 1,
+   "botpolis-directory-check": 1,
+   "glama": 1,
+   "ainet-probe": 1,
+   "protogrid-probe": 1
+  },
+  "webSearches": 0,
+  "webNewUsers": 0,
+  "webFrom": {},
+  "people": {
+   "sessions": 1,
+   "searches": 0,
+   "otherCalls": 0
+  },
+  "bots": {
+   "sessions": 24,
+   "searches": 0,
+   "otherCalls": 0
   }
  }
 }

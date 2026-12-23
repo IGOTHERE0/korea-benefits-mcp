@@ -232,13 +232,14 @@
   "sessions": 97,
   "calls": {
    "find_benefits": 65,
-   "search_benefits": 15,
+   "search_benefits": 66,
    "data_status": 8,
-   "__verifymcp_auth_probe_d12594db9fae46e8_": 1
+   "__verifymcp_auth_probe_d12594db9fae46e8_": 1,
+   "get_benefit_detail": 41
   },
   "clients": {
    "talaria-catalog": 1,
-   "kbm-check": 2,
+   "kbm-check": 4,
    "alalanet-prober": 11,
    "botsrated-mcp-probe": 1,
    "smartbench-quality-probe": 2,
@@ -272,24 +273,33 @@
    "every-mcp-probe": 1,
    "catalog-probe": 1,
    "agent-index": 1,
-   "factanker-probe": 1
+   "factanker-probe": 1,
+   "claude-code": 5,
+   "ajntX": 1,
+   "AgentToolIndex": 1
   },
   "webSearches": 5,
   "webNewUsers": 1,
   "webFrom": {},
+  "people": {
+   "sessions": 5,
+   "searches": 0,
+   "otherCalls": 0
+  },
   "bots": {
    "sessions": 95,
    "searches": 0,
    "otherCalls": 1
   },
   "checks": {
-   "sessions": 2,
-   "searches": 80,
+   "sessions": 4,
+   "searches": 127,
    "otherCalls": 8
   },
   "webBy": {
    "page": 3,
-   "pageMore": 2
+   "pageMore": 2,
+   "check": 1
   }
  }
 }

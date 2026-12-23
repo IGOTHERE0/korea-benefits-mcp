@@ -6,11 +6,12 @@ import { createServer, DataHolder, VERSION } from "./server.js";
 import { configFromEnv, syncAll } from "./sync.js";
 import { readCache } from "./store.js";
 import { SOURCE_LABEL } from "./types.js";
+import { warmRank } from "./rank.js";
 
 type Log = (m: string) => void;
 
 /** 서버 모드: 정해 둔 간격마다 키가 있는 출처를 새로 받는다 */
-export function startScheduler(log: Log) {
+export function startScheduler(log: Log, onUpdated?: () => Promise<void>) {
   const hours = Number(process.env.SUBSIDY_MCP_SYNC_INTERVAL_HOURS ?? "24");
   if (!(hours > 0)) return;
   let running = false;
@@ -34,6 +35,7 @@ export function startScheduler(log: Log) {
     try {
       const r = await syncAll(cfg, log);
       log(`데이터 갱신 끝: ${JSON.stringify(r.updated)}${Object.keys(r.failed).length ? ` 실패 ${JSON.stringify(r.failed)}` : ""}`);
+      await onUpdated?.();
     } catch (e) {
       log(`데이터 갱신 실패: ${(e as Error).message}`);
     } finally {
@@ -207,6 +209,10 @@ export function startHttp(holder: DataHolder, port: number, log: Log) {
     }
   });
   http.listen(port, "0.0.0.0", () => log(`HTTP 모드: http://localhost:${port}/mcp`));
-  startScheduler(log);
+  startScheduler(log, async () => {
+    const t = Date.now();
+    await warmRank((await holder.get()).benefits);
+    log(`첫 검색 준비 끝 (${Date.now() - t}ms)`);
+  });
   return http;
 }

@@ -80,6 +80,17 @@ export function jobTargetMismatch(b: JobBenefit, p?: Profile): string | undefine
 
 const JOB_PENALTY = 25;
 
+/** 새 자료를 받은 뒤 첫 검색이 느리지 않게 미리 계산한다. 다른 요청이 막히지 않도록 조금씩 나눠 한다 */
+export async function warmRank(all: Benefit[], chunk = 100): Promise<void> {
+  for (let i = 0; i < all.length; i += chunk) {
+    for (const b of all.slice(i, i + chunk)) {
+      amountOf(b);
+      jobTargetsOf(b);
+    }
+    await new Promise((r) => setImmediate(r));
+  }
+}
+
 export interface RankInfo {
   total: number;
   fit: number;

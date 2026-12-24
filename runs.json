@@ -616,6 +616,34 @@
     "searches": 6,
     "otherCalls": 1
    }
+  },
+  "2026-12-24T23:53:20.259Z": {
+   "sessions": 3,
+   "calls": {
+    "data_status": 8,
+    "find_benefits": 2,
+    "search_benefits": 3,
+    "get_benefit_detail": 1
+   },
+   "clients": {
+    "kbm-check": 2,
+    "AnthropicClaudeAI": 1
+   },
+   "checks": {
+    "sessions": 2,
+    "searches": 5,
+    "otherCalls": 8
+   },
+   "searchApps": {
+    "checks:kbm-check": 4,
+    "checks:unknown": 1,
+    "people:AnthropicClaudeAI": 1
+   },
+   "people": {
+    "sessions": 1,
+    "searches": 1,
+    "otherCalls": 0
+   }
   }
  }
 }

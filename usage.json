@@ -471,12 +471,12 @@
   }
  },
  "2026-12-25": {
-  "sessions": 169,
+  "sessions": 172,
   "calls": {
-   "data_status": 2,
-   "search_benefits": 4,
-   "get_benefit_detail": 2,
-   "find_benefits": 3
+   "data_status": 10,
+   "search_benefits": 7,
+   "get_benefit_detail": 3,
+   "find_benefits": 5
   },
   "clients": {
    "agent-collector": 3,
@@ -521,7 +521,7 @@
    "run.zero MCP Directory": 1,
    "mcpqueen-grader": 1,
    "mctop": 1,
-   "AnthropicClaudeAI": 1,
+   "AnthropicClaudeAI": 2,
    "grid-station": 1,
    "atpp-scan": 1,
    "plug.directory-prober": 1,
@@ -529,7 +529,8 @@
    "Keeptact": 1,
    "StoaBot": 1,
    "hexagram-mcp-tool-watch": 1,
-   "other": 3
+   "other": 3,
+   "kbm-check": 2
   },
   "bots": {
    "sessions": 163,
@@ -546,9 +547,19 @@
    "none@none": 10
   },
   "people": {
-   "sessions": 6,
-   "searches": 6,
+   "sessions": 7,
+   "searches": 7,
    "otherCalls": 1
+  },
+  "checks": {
+   "sessions": 2,
+   "searches": 5,
+   "otherCalls": 8
+  },
+  "searchApps": {
+   "checks:kbm-check": 4,
+   "checks:unknown": 1,
+   "people:AnthropicClaudeAI": 1
   }
  }
 }

@@ -88,12 +88,13 @@ test("HTTP 모드: initialize 와 tools/list", async () => {
     const c = new Client({ name: "kbm-check", version: "0" });
     const tr = new StreamableHTTPClientTransport(new URL(`http://localhost:${port}/mcp`));
     await c.connect(tr);
-    assert.match(String(tr.sessionId), /^checks-/);
+    assert.match(String(tr.sessionId), /^checks-[0-9a-f-]+\.kbm-check$/);
     await c.callTool({ name: "search_benefits", arguments: { query: "장학금" } });
     await c.close().catch(() => {});
     const stats = await fetch(`http://localhost:${port}/stats`).then((r) => r.json() as Promise<any>);
     const today = Object.values(stats.days).pop() as any;
     assert.equal(today.checks.searches, 1);
+    assert.equal(today.searchApps["checks:kbm-check"], 1);
     assert.equal(today.bots.sessions, 1);
     const health = await fetch(`http://localhost:${port}/healthz`).then((r) => r.text());
     assert.equal(health, "ok");

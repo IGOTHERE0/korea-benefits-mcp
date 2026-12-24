@@ -5,6 +5,7 @@
  * - clients: 연결한 프로그램 이름별 연결 수 (예: claude-ai, claude-code)
  * - people / bots / checks: 위 숫자를 "사람이 쓰는 앱", "목록·점검 봇", "우리 점검"으로 나눈 것
  *   people.searches 가 실제 사람이 조건을 넣고 찾은 횟수다
+ * - searchApps: 검색을 "종류:앱 이름"별로 나눈 것 (예: "people:PlayMCP"). 앱 이름을 모르면 unknown
  */
 import { createHash, randomUUID } from "node:crypto";
 import { todayKST } from "./util.js";
@@ -55,6 +56,8 @@ interface Day {
   checks?: Group;
   /** 도구 호출이 어느 연결에서 왔는지 못 맞춘 것 (연결 없이 바로 호출) */
   unmatched?: Group;
+  /** 검색 수를 "종류:앱 이름"별로 나눈 것. 합은 네 묶음의 searches 합과 같다 */
+  searchApps?: Record<string, number>;
 }
 
 const days = new Map<string, Day>();
@@ -77,66 +80,79 @@ const bump = (o: Record<string, number>, k: string) => {
 };
 const group = (d: Day, k: Kind | "unmatched"): Group => (d[k] ??= { sessions: 0, searches: 0, otherCalls: 0 });
 
+/** 어느 앱의 연결인가 */
+export interface App {
+  kind: Kind;
+  name: string;
+}
+
 /**
  * 상태 없는 서버라 도구 호출에는 연결 이름이 없다. 그래서 같은 곳(IP+User-Agent)에서
- * 30분 안에 연결한 앱의 종류를 메모리에만 잠깐 기억한다. 원래 값은 남기지 않고 해시만 쓴다.
+ * 30분 안에 연결한 앱의 종류와 이름을 메모리에만 잠깐 기억한다. 원래 값은 남기지 않고 해시만 쓴다.
  */
-const recent = new Map<string, { kind: Kind; at: number }>();
+const recent = new Map<string, App & { at: number }>();
 const REMEMBER_MS = 30 * 60_000;
 const salt = Math.random().toString(36);
 const keyOf = (src?: { ip?: string; ua?: string }) =>
   src?.ip ? createHash("sha256").update(salt + src.ip + "|" + (src.ua ?? "")).digest("base64url").slice(0, 16) : "";
 
-function remember(k: string, kind: Kind) {
+function remember(k: string, app: App) {
   if (!k) return;
   const now = Date.now();
-  recent.set(k, { kind, at: now });
+  recent.set(k, { ...app, at: now });
   if (recent.size > 5000) for (const [x, v] of recent) if (now - v.at > REMEMBER_MS || recent.size > 4000) recent.delete(x);
 }
-function recall(k: string): Kind | undefined {
+function recall(k: string): App | undefined {
   const v = k ? recent.get(k) : undefined;
-  return v && Date.now() - v.at <= REMEMBER_MS ? v.kind : undefined;
+  return v && Date.now() - v.at <= REMEMBER_MS ? v : undefined;
 }
 
 const hasArgs = (a: unknown) => !!a && typeof a === "object" && Object.values(a).some((v) => v !== undefined && v !== null && v !== "" && !(Array.isArray(v) && !v.length));
 
-/** 연결할 때 돌려주는 Mcp-Session-Id. 앞머리에 연결 종류만 담는다 (예: people-3f2a…). 서버는 이 번호를 기억하지 않는다 */
-export const sessionIdFor = (kind: Kind) => `${kind}-${randomUUID()}`;
-const kindFromSid = (sid?: string): Kind | undefined => {
-  const m = /^(people|bots|checks)-/.exec(sid ?? "");
-  return m ? (m[1] as Kind) : undefined;
+const cleanName = (s: unknown) => String(s ?? "").replace(/[^\w.\- ]/g, "").slice(0, 40) || "unknown";
+
+/** 연결할 때 돌려주는 Mcp-Session-Id. 연결 종류와 앱 이름만 담는다 (예: people-3f2a….claude-code). 서버는 이 번호를 기억하지 않는다 */
+export const sessionIdFor = (app: App) => `${app.kind}-${randomUUID()}.${encodeURIComponent(app.name)}`;
+const appFromSid = (sid?: string): App | undefined => {
+  const m = /^(people|bots|checks)-[^.]*(?:\.(.*))?$/.exec(sid ?? "");
+  // 앱 이름이 없는 번호는 v0.3.10 까지의 연결이다
+  return m ? { kind: m[1] as Kind, name: cleanName(m[2]?.replace(/%20/g, " ")) } : undefined;
 };
 
 /**
- * JSON-RPC 본문(하나 또는 배열)을 보고 센다. 연결(initialize)이면 그 종류를 돌려준다.
+ * JSON-RPC 본문(하나 또는 배열)을 보고 센다. 연결(initialize)이면 그 종류와 앱 이름을 돌려준다.
  * 도구 호출의 종류는 클라이언트가 다시 보내는 Mcp-Session-Id(src.sid)로, 없으면 같은 곳(src.ip+ua)으로 맞춘다
  */
-export function recordRpc(body: unknown, src?: { ip?: string; ua?: string; sid?: string }): Kind | undefined {
+export function recordRpc(body: unknown, src?: { ip?: string; ua?: string; sid?: string }): App | undefined {
   const msgs = Array.isArray(body) ? body : [body];
   const k = keyOf(src);
-  let initKind: Kind | undefined;
+  let init: App | undefined;
   for (const m of msgs) {
     if (!m || typeof m !== "object") continue;
     const { method, params } = m as { method?: string; params?: any };
     if (method === "initialize") {
       const d = day();
       d.sessions++;
-      const name = String(params?.clientInfo?.name ?? "unknown").replace(/[^\w.\- ]/g, "").slice(0, 40) || "unknown";
+      const name = cleanName(params?.clientInfo?.name);
       bump(d.clients, name);
       const kind = classifyClient(name);
       group(d, kind).sessions++;
-      remember(k, kind);
-      initKind = kind;
+      init = { kind, name };
+      remember(k, init);
     } else if (method === "tools/call") {
       const d = day();
       const tool = String(params?.name ?? "unknown").replace(/[^\w]/g, "").slice(0, 40) || "unknown";
       bump(d.calls, tool);
-      const g = group(d, kindFromSid(src?.sid) ?? recall(k) ?? "unmatched");
-      if (SEARCH_TOOLS.has(tool) && hasArgs(params?.arguments)) g.searches++;
-      else g.otherCalls++;
+      const app = appFromSid(src?.sid) ?? recall(k);
+      const kind = app?.kind ?? "unmatched";
+      const g = group(d, kind);
+      if (SEARCH_TOOLS.has(tool) && hasArgs(params?.arguments)) {
+        g.searches++;
+        bump((d.searchApps ??= {}), `${kind}:${app?.name ?? "unknown"}`);
+      } else g.otherCalls++;
     }
   }
-  return initKind;
+  return init;
 }
 
 export function usageSnapshot() {

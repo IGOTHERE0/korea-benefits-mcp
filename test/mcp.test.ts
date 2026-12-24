@@ -49,6 +49,12 @@ test("MCP: 도구 목록과 호출", async () => {
   const bad = await client.callTool({ name: "find_benefits", arguments: { age: -3 } });
   assert.equal(bad.isError, true);
 
+  const place = await client.callTool({ name: "find_benefits", arguments: { region: "어딘가" } });
+  assert.equal(place.isError, true);
+  assert.match(textOf(place), /시도 이름/);
+  assert.equal((await client.callTool({ name: "search_benefits", arguments: { query: "월세", region: "Seoul" } })).isError, undefined);
+  assert.equal((await client.callTool({ name: "search_benefits", arguments: { query: "월세", region: "전국" } })).isError, undefined);
+
   const status = textOf(await client.callTool({ name: "data_status", arguments: {} }));
   assert.match(status, /공공데이터포털 키 없음/);
 });
@@ -91,6 +97,9 @@ test("HTTP 모드: initialize 와 tools/list", async () => {
     assert.equal(today.bots.sessions, 1);
     const health = await fetch(`http://localhost:${port}/healthz`).then((r) => r.text());
     assert.equal(health, "ok");
+    const privacy = await fetch(`http://localhost:${port}/privacy`);
+    assert.equal(privacy.status, 200);
+    assert.match(await privacy.text(), /Privacy Policy/);
     const page = await fetch(`http://localhost:${port}/`).then((r) => r.text());
     assert.match(page, /\/mcp<\/code>/);
   } finally {
@@ -99,9 +108,13 @@ test("HTTP 모드: initialize 와 tools/list", async () => {
 });
 
 test("요청 제한", async () => {
-  const { rateLimiter } = await import("../src/http.js");
+  const { rateLimiter, isAnthropicIp } = await import("../src/http.js");
   const allow = rateLimiter(3);
   assert.deepEqual([allow("a"), allow("a"), allow("a"), allow("a"), allow("b")], [true, true, true, false, true]);
+  // claude.ai 사용자는 Anthropic 주소를 나눠 쓰므로 더 넉넉하다
+  assert.deepEqual(["160.79.104.1", "160.79.111.9", "153.61.216.3", "160.79.112.1", "1.2.3.4"].map(isAnthropicIp), [true, true, true, false, false]);
+  assert.ok(Array.from({ length: 30 }, () => allow("160.79.106.11")).every(Boolean));
+  assert.equal(allow("160.79.106.11"), false);
 });
 
 test("데이터가 없으면 준비 중이라고 답한다", async () => {

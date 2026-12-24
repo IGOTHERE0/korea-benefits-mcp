@@ -9,8 +9,9 @@ import { cachePath, loadData } from "./store.js";
 import { fetchGov24Detail, mergeGov24Detail } from "./sources/gov24.js";
 import { configFromEnv } from "./sync.js";
 import { runFind } from "./web.js";
+import { normalizeSido } from "./regions.js";
 
-export const VERSION = "0.3.9";
+export const VERSION = "0.3.10";
 
 /** 캐시 파일이 바뀌면 다시 읽는다 */
 export class DataHolder {
@@ -34,6 +35,11 @@ export class DataHolder {
 
 const sourceEnum = z.enum(["gov24", "youth", "scholarship"]);
 const text = (t: string) => ({ content: [{ type: "text" as const, text: t }] });
+/** 모르는 시도 이름이면 조용히 무시하지 않고 고치는 방법을 알려 준다 */
+const badRegion = (region?: string) =>
+  region?.trim() && region.trim() !== "전국" && !normalizeSido(region)
+    ? { ...text(`region '${region.slice(0, 40)}' 을(를) 시도 이름으로 읽지 못했습니다. 서울, 경기, 부산처럼 시도 이름을 넣고, 시군구는 find_benefits 의 district 에 넣으세요. 모르면 비워 두세요.`), isError: true }
+    : undefined;
 const NOT_READY = text("데이터를 준비하는 중입니다. 몇 분 뒤 다시 시도해 주세요.");
 
 export function createServer(holder = new DataHolder()): McpServer {
@@ -90,6 +96,8 @@ export function createServer(holder = new DataHolder()): McpServer {
       annotations: { title: "내 조건으로 지원금 찾기", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     async (a) => {
+      const bad = badRegion(a.region);
+      if (bad) return bad;
       const data = await holder.get();
       if (!data.benefits.length) return NOT_READY;
       const p: Profile = {
@@ -131,6 +139,8 @@ export function createServer(holder = new DataHolder()): McpServer {
       annotations: { title: "지원금·청년정책·장학금 검색", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     async (a) => {
+      const bad = badRegion(a.region);
+      if (bad) return bad;
       const data = await holder.get();
       if (!data.benefits.length) return NOT_READY;
       const { items, partial } = searchBenefits(data.benefits, a.query, { sources: a.sources as SourceKey[] | undefined, sido: a.region, includeClosed: a.include_closed });

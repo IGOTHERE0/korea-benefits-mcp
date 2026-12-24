@@ -11,7 +11,7 @@ import { configFromEnv } from "./sync.js";
 import { runFind } from "./web.js";
 import { normalizeSido } from "./regions.js";
 
-export const VERSION = "0.3.10";
+export const VERSION = "0.3.11";
 
 /** 캐시 파일이 바뀌면 다시 읽는다 */
 export class DataHolder {

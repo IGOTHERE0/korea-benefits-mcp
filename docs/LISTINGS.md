@@ -60,4 +60,10 @@ mcp.so 로그인 → Submit → 저장소 주소와 공통 문구를 넣습니�
 
 ## 7. Claude 디렉터리 (claude.ai/directory/manage)
 
-유료 플랜 계정으로 **MCP connector**를 신청합니다. [필요한 것](https://claude.com/docs/connectors/building/submission.md): 문서 주소, 개인정보 처리방침 주소, 연락처, 아이콘. 개인정보 처리방침은 아직 없습니다.
+유료 플랜 계정으로 **MCP connector**를 신청합니다. [필요한 것](https://claude.com/docs/connectors/building/submission.md).
+
+- 사용 안내 주소: https://github.com/IGOTHERE0/korea-benefits-mcp/blob/main/docs/CONNECTOR.md
+- 개인정보 안내 주소: https://korea-benefits-mcp.onrender.com/privacy
+- 문의: https://github.com/IGOTHERE0/korea-benefits-mcp/issues
+- 순위는 최근 30일 동안 서버에 메시지를 보낸 서로 다른 Claude 계정 수로 정해집니다 ([공식 설명](https://claude.com/docs/connectors/building/managing-your-listing)).
+- 저장·기록 방식을 바꾸면 `src/privacy.ts`도 같이 고칩니다.

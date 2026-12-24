@@ -7,6 +7,7 @@ import { configFromEnv, syncAll } from "./sync.js";
 import { readCache } from "./store.js";
 import { SOURCE_LABEL } from "./types.js";
 import { warmRank } from "./rank.js";
+import { PRIVACY_HTML, SUPPORT_URL } from "./privacy.js";
 
 type Log = (m: string) => void;
 
@@ -52,6 +53,27 @@ export function startScheduler(log: Log, onUpdated?: () => Promise<void>) {
   loop();
 }
 
+/**
+ * Render 무료 서버는 15분 동안 밖에서 온 요청이 없으면 잠든다. GitHub 예약 실행은 몇 시간씩 밀리므로
+ * 서버가 자기 공개 주소를 10분마다 불러 깨어 있는다. RENDER_EXTERNAL_URL 은 Render 가 넣어 준다
+ */
+export function startSelfPing(log: Log) {
+  const base = process.env.RENDER_EXTERNAL_URL;
+  if (!base) return;
+  const t = setInterval(() => {
+    fetch(`${base}/healthz`, { signal: AbortSignal.timeout(30_000) }).catch((e) => log(`깨우기 실패: ${(e as Error).name}`));
+  }, 10 * 60_000);
+  t.unref();
+}
+
+/** claude.ai 커넥터는 모든 사용자가 Anthropic 주소로 온다 (platform.claude.com/docs/en/api/ip-addresses: 160.79.104.0/21, 153.61.208.0/20) */
+export function isAnthropicIp(ip: string): boolean {
+  const [a, b, c] = ip.replace(/^::ffff:/, "").split(".").map(Number);
+  return (a === 160 && b === 79 && c >= 104 && c <= 111) || (a === 153 && b === 61 && c >= 208 && c <= 223);
+}
+/** 여러 사용자가 한 주소를 나눠 쓰는 곳은 제한을 이만큼 늘린다 */
+const SHARED_IP_FACTOR = 10;
+
 /** IP별 분당 요청 수 제한 */
 export function rateLimiter(perMinute: number) {
   const hits = new Map<string, { n: number; reset: number }>();
@@ -68,7 +90,7 @@ export function rateLimiter(perMinute: number) {
       return true;
     }
     h.n++;
-    return h.n <= perMinute;
+    return h.n <= perMinute * (isAnthropicIp(ip) ? SHARED_IP_FACTOR : 1);
   };
 }
 
@@ -108,7 +130,7 @@ ${webForm()}
 <h2>Claude에 연결해서 쓰기 (MCP)</h2><p>Claude 같은 AI에 연결하면 "서울 사는 27살 취준생인데 받을 수 있는 거 있어?"처럼 말로 물어볼 수 있어요.</p><p>MCP 서버 주소: <code>${esc(base)}/mcp</code></p>
 <p>Claude에서는 설정 &gt; 커넥터 &gt; 사용자 지정 커넥터 추가에 위 주소를 넣으세요. Claude Code에서는 <code>claude mcp add --transport http benefits ${esc(base)}/mcp</code></p>
 <h2>데이터</h2><ul>${rows}</ul>
-<p><small>공공데이터포털(행정안전부, 한국장학재단)과 온통청년(한국고용정보원)의 공개 데이터를 사용한 비공식 서비스입니다. 결과는 자동 판정이므로 최종 자격과 신청 기간은 각 기관 공고에서 확인하세요. 입력한 조건은 저장하지 않습니다(날짜별 사용 횟수만 익명으로 셉니다). v${VERSION}</small></p>
+<p><small>공공데이터포털(행정안전부, 한국장학재단)과 온통청년(한국고용정보원)의 공개 데이터를 사용한 비공식 서비스입니다. 결과는 자동 판정이므로 최종 자격과 신청 기간은 각 기관 공고에서 확인하세요. 입력한 조건은 저장하지 않습니다(날짜별 사용 횟수만 익명으로 셉니다). <a href="/privacy">개인정보 안내</a> · <a href="${SUPPORT_URL}">문의</a> · v${VERSION}</small></p>
 ${WEB_SCRIPT}
 </body></html>`;
 }
@@ -123,6 +145,10 @@ export function startHttp(holder: DataHolder, port: number, log: Log) {
     }
     if (url.pathname === "/healthz") {
       res.writeHead(200, { "content-type": "text/plain" }).end("ok");
+      return;
+    }
+    if (url.pathname === "/privacy" && req.method === "GET") {
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end(PRIVACY_HTML);
       return;
     }
     if (url.pathname === "/" && req.method === "GET") {
@@ -162,7 +188,7 @@ export function startHttp(holder: DataHolder, port: number, log: Log) {
         recordWeb(a?.first === true, a?.from, { ua: String(h["user-agent"] ?? ""), fromHost: hostOf(h.origin) || hostOf(h.referer), host: String(h.host ?? ""), offset: Number(a?.offset) || 0 });
         res.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }).end(JSON.stringify(webFind(data, a ?? {})));
       } catch (e) {
-        log(`웹 찾기 오류: ${(e as Error).message}`);
+        log(`웹 찾기 오류: ${(e as Error).name}`); // 메시지에는 입력값 조각이 섞일 수 있어 종류만 남긴다
         if (!res.headersSent) res.writeHead(400).end();
       }
       return;
@@ -204,11 +230,12 @@ export function startHttp(holder: DataHolder, port: number, log: Log) {
       await server.connect(transport);
       await transport.handleRequest(req, res, body);
     } catch (e) {
-      log(`HTTP 처리 오류: ${(e as Error).message}`);
+      log(`HTTP 처리 오류: ${(e as Error).name}`);
       if (!res.headersSent) res.writeHead(400, { "content-type": "application/json" }).end(JSON.stringify({ jsonrpc: "2.0", error: { code: -32700, message: "Bad request" }, id: null }));
     }
   });
   http.listen(port, "0.0.0.0", () => log(`HTTP 모드: http://localhost:${port}/mcp`));
+  startSelfPing(log);
   startScheduler(log, async () => {
     const t = Date.now();
     await warmRank((await holder.get()).benefits);

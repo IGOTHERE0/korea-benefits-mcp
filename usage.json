@@ -344,35 +344,36 @@
   }
  },
  "2026-12-24": {
-  "sessions": 125,
+  "sessions": 178,
   "calls": {
-   "data_status": 2,
-   "find_benefits": 3,
-   "search_benefits": 2,
-   "__verifymcp_auth_probe_012795b63a2134b1_": 1
+   "data_status": 5,
+   "find_benefits": 10,
+   "search_benefits": 6,
+   "__verifymcp_auth_probe_012795b63a2134b1_": 1,
+   "get_benefit_detail": 4
   },
   "clients": {
    "catalog-check": 1,
-   "mcpbeat": 27,
+   "mcpbeat": 36,
    "span-pipeline": 1,
-   "claude-code": 1,
+   "claude-code": 13,
    "botsrated-mcp-probe": 1,
    "mcphub-snapshot": 1,
-   "alalanet-prober": 13,
+   "alalanet-prober": 17,
    "quire": 1,
-   "AnthropicClaudeAI": 1,
-   "glimind-probe": 15,
+   "AnthropicClaudeAI": 2,
+   "glimind-probe": 19,
    "mcp-universe-census": 1,
-   "contextdog": 6,
+   "contextdog": 8,
    "botpolis-directory-check": 1,
-   "glama": 4,
-   "ainet-probe": 5,
-   "protogrid-probe": 1,
+   "glama": 6,
+   "ainet-probe": 6,
+   "protogrid-probe": 2,
    "Synapse": 2,
    "kitscout-live-check": 1,
    "ElectraIndexBot": 1,
    "FaceabotProbe": 1,
-   "histor": 1,
+   "histor": 2,
    "HorizontalProbe": 1,
    "agent-collector": 2,
    "agent-index": 1,
@@ -385,7 +386,7 @@
    "tested-mcp-directory": 1,
    "agentgid-catalog": 1,
    "every-mcp-probe": 1,
-   "RankSharkBot": 1,
+   "RankSharkBot": 2,
    "neuronto-introspect": 1,
    "ToolVetProbe": 1,
    "InvokeRankBot": 1,
@@ -402,20 +403,32 @@
    "mctop": 1,
    "StoaBot": 1,
    "glide-mcp-index": 1,
-   "other": 2
+   "other": 17
   },
-  "webSearches": 0,
+  "webSearches": 359,
   "webNewUsers": 0,
   "webFrom": {},
   "people": {
-   "sessions": 1,
-   "searches": 0,
-   "otherCalls": 0
+   "sessions": 14,
+   "searches": 6,
+   "otherCalls": 2
   },
   "bots": {
-   "sessions": 124,
+   "sessions": 162,
    "searches": 2,
-   "otherCalls": 6
+   "otherCalls": 7
+  },
+  "checks": {
+   "sessions": 2,
+   "searches": 7,
+   "otherCalls": 2
+  },
+  "webBy": {
+   "script": 359
+  },
+  "webScripts": {
+   "node@none": 329,
+   "none@none": 30
   }
  }
 }

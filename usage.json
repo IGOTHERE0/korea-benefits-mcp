@@ -403,7 +403,17 @@
    "mctop": 1,
    "StoaBot": 1,
    "glide-mcp-index": 1,
-   "other": 17
+   "other": 17,
+   "kbm-check": 1,
+   "PlayMCP": 6,
+   "AgentToolIndex": 1,
+   "mcpstation-check": 1,
+   "jsonry-probe": 1,
+   "g4agents-probe": 1,
+   "lowdown-scanner": 1,
+   "ProngBot": 1,
+   "hultra-link": 1,
+   "alphaproxy-probe": 1
   },
   "webSearches": 359,
   "webNewUsers": 0,
@@ -428,7 +438,7 @@
   },
   "webScripts": {
    "node@none": 329,
-   "none@none": 30
+   "none@none": 50
   }
  }
 }

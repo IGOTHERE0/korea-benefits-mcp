@@ -471,32 +471,32 @@
   }
  },
  "2026-12-25": {
-  "sessions": 256,
+  "sessions": 435,
   "calls": {
-   "data_status": 16,
-   "search_benefits": 25,
+   "data_status": 17,
+   "search_benefits": 28,
    "get_benefit_detail": 27,
-   "find_benefits": 31
+   "find_benefits": 32
   },
   "clients": {
-   "agent-collector": 4,
-   "glimind-probe": 35,
+   "agent-collector": 6,
+   "glimind-probe": 46,
    "botsrated-mcp-probe": 1,
    "tested-mcp-directory": 1,
-   "claude-code": 18,
-   "glama": 8,
-   "mcpbeat": 45,
-   "alalanet-prober": 23,
+   "claude-code": 29,
+   "glama": 13,
+   "mcpbeat": 74,
+   "alalanet-prober": 38,
    "mcphub-snapshot": 1,
    "quire": 1,
-   "contextdog": 10,
-   "protogrid-probe": 2,
-   "ainet-probe": 9,
+   "contextdog": 16,
+   "protogrid-probe": 4,
+   "ainet-probe": 14,
    "histor": 8,
    "every-mcp-probe": 1,
    "BonatraceBot": 2,
    "agent-trust-probe": 2,
-   "mcptry-health-check": 3,
+   "mcptry-health-check": 5,
    "HorizontalProbe": 1,
    "7it-mcp-check": 1,
    "mcp-client": 2,
@@ -504,24 +504,24 @@
    "mcp-ficha-probe": 1,
    "Stream": 2,
    "mcp2-research": 1,
-   "mcpindex-trust": 2,
+   "mcpindex-trust": 3,
    "kitscout-live-check": 1,
-   "RankSharkBot": 2,
+   "RankSharkBot": 5,
    "burs-ia-verificador": 1,
    "agentgid-catalog": 1,
-   "SealKeeper": 2,
+   "SealKeeper": 3,
    "heartbeat": 1,
-   "mcp": 5,
+   "mcp": 7,
    "wellknown-prober your listing httpswellk": 1,
    "beyond-probe": 1,
-   "factanker-probe": 2,
+   "factanker-probe": 3,
    "ps-mcp-tools-probe": 2,
    "penomic": 3,
    "agentsindex-probe": 1,
    "run.zero MCP Directory": 1,
    "mcpqueen-grader": 1,
    "mctop": 1,
-   "AnthropicClaudeAI": 2,
+   "AnthropicClaudeAI": 4,
    "grid-station": 1,
    "atpp-scan": 1,
    "plug.directory-prober": 1,
@@ -529,7 +529,7 @@
    "Keeptact": 1,
    "StoaBot": 1,
    "hexagram-mcp-tool-watch": 1,
-   "other": 3,
+   "other": 70,
    "kbm-check": 8,
    "agent-tools.cloud": 1,
    "InvokeRankBot": 1,
@@ -554,24 +554,31 @@
    "agentalog-sonda": 1,
    "exodus": 1,
    "bots.st-checker": 1,
-   "smartbench-quality-probe": 1
+   "smartbench-quality-probe": 2,
+   "catalog-health": 2,
+   "mcp-observatory": 1,
+   "teppi-probe": 2,
+   "talaria-catalog": 5,
+   "Level AI directory check": 1,
+   "assetgalaxy-mcp-check": 1,
+   "exorails-gateway": 1
   },
   "bots": {
-   "sessions": 228,
-   "searches": 1,
-   "otherCalls": 4
+   "sessions": 394,
+   "searches": 5,
+   "otherCalls": 5
   },
-  "webSearches": 907,
+  "webSearches": 917,
   "webBy": {
-   "script": 907
+   "script": 917
   },
   "webScripts": {
    "node@none": 824,
    "curl@none": 1,
-   "none@none": 82
+   "none@none": 92
   },
   "people": {
-   "sessions": 20,
+   "sessions": 33,
    "searches": 11,
    "otherCalls": 1
   },
@@ -584,7 +591,8 @@
    "checks:kbm-check": 68,
    "checks:unknown": 1,
    "people:AnthropicClaudeAI": 1,
-   "people:claude-code": 4
+   "people:claude-code": 4,
+   "bots:yozorai-check": 4
   }
  }
 }

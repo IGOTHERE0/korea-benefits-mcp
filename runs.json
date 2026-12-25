@@ -618,28 +618,28 @@
    }
   },
   "2026-12-24T23:53:20.259Z": {
-   "sessions": 87,
+   "sessions": 266,
    "calls": {
-    "data_status": 14,
-    "find_benefits": 28,
-    "search_benefits": 21,
+    "data_status": 15,
+    "find_benefits": 29,
+    "search_benefits": 24,
     "get_benefit_detail": 25
    },
    "clients": {
     "kbm-check": 8,
-    "AnthropicClaudeAI": 1,
-    "glimind-probe": 5,
-    "contextdog": 3,
-    "ainet-probe": 3,
-    "alalanet-prober": 6,
-    "claude-code": 13,
+    "AnthropicClaudeAI": 3,
+    "glimind-probe": 16,
+    "contextdog": 9,
+    "ainet-probe": 8,
+    "alalanet-prober": 21,
+    "claude-code": 24,
     "agent-tools.cloud": 1,
     "Stream": 1,
-    "mcpbeat": 11,
-    "RankSharkBot": 1,
-    "mcptry-health-check": 1,
+    "mcpbeat": 40,
+    "RankSharkBot": 4,
+    "mcptry-health-check": 3,
     "InvokeRankBot": 1,
-    "glama": 2,
+    "glama": 7,
     "botpolis-directory-check": 1,
     "witan-liveness": 1,
     "lookupd-probe": 1,
@@ -648,26 +648,35 @@
     "project-consulting-index-live-check": 1,
     "AgentToolIndex": 1,
     "mcpstation-check": 1,
-    "agent-collector": 1,
+    "agent-collector": 3,
     "lowdown-scanner": 1,
-    "mcp": 2,
+    "mcp": 4,
     "jsonry-probe": 1,
     "mcpserverlist-validator": 1,
     "g4agents-probe": 1,
-    "SealKeeper": 1,
+    "SealKeeper": 2,
     "ProngBot": 1,
     "syndai": 1,
-    "mcpindex-trust": 1,
+    "mcpindex-trust": 2,
     "hultra-link": 1,
     "alphaproxy-probe": 1,
-    "factanker-probe": 1,
+    "factanker-probe": 2,
     "doesitmcp": 1,
     "HANS": 2,
     "agentalog-sonda": 1,
     "mcp-client": 1,
     "exodus": 1,
     "bots.st-checker": 1,
-    "smartbench-quality-probe": 1
+    "smartbench-quality-probe": 2,
+    "catalog-health": 2,
+    "protogrid-probe": 2,
+    "mcp-observatory": 1,
+    "teppi-probe": 2,
+    "talaria-catalog": 5,
+    "Level AI directory check": 1,
+    "assetgalaxy-mcp-check": 1,
+    "exorails-gateway": 1,
+    "other": 67
    },
    "checks": {
     "sessions": 8,
@@ -678,24 +687,25 @@
     "checks:kbm-check": 68,
     "checks:unknown": 1,
     "people:AnthropicClaudeAI": 1,
-    "people:claude-code": 4
+    "people:claude-code": 4,
+    "bots:yozorai-check": 4
    },
    "people": {
-    "sessions": 14,
+    "sessions": 27,
     "searches": 5,
     "otherCalls": 0
    },
    "bots": {
-    "sessions": 65,
-    "searches": 0,
-    "otherCalls": 1
+    "sessions": 231,
+    "searches": 4,
+    "otherCalls": 2
    },
-   "webSearches": 72,
+   "webSearches": 82,
    "webBy": {
-    "script": 72
+    "script": 82
    },
    "webScripts": {
-    "none@none": 72
+    "none@none": 82
    }
   }
  }

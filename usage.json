@@ -598,40 +598,82 @@
   }
  },
  "2026-12-26": {
-  "sessions": 46,
+  "sessions": 135,
   "calls": {
-   "find_benefits": 3
+   "find_benefits": 4,
+   "data_status": 1,
+   "search_benefits": 1
   },
   "clients": {
-   "mcpbeat": 12,
+   "mcpbeat": 32,
    "mcpcentral-scanner": 1,
    "botsrated-mcp-probe": 1,
-   "ainet-probe": 2,
-   "alalanet-prober": 5,
-   "glimind-probe": 3,
-   "agent-collector": 2,
+   "ainet-probe": 6,
+   "alalanet-prober": 15,
+   "glimind-probe": 10,
+   "agent-collector": 3,
    "quire": 1,
    "BonatraceBot": 1,
    "mcphub-snapshot": 1,
    "chathome-skills-probe": 1,
-   "contextdog": 2,
-   "histor": 1,
+   "contextdog": 6,
+   "histor": 2,
    "apex-forge-studio": 2,
    "assetgalaxy-mcp-check": 1,
-   "glama": 1,
+   "glama": 5,
    "every-mcp-probe": 1,
-   "agent-trust-probe": 1,
+   "agent-trust-probe": 2,
    "yozorai-verify": 2,
-   "mcptry-health-check": 1,
+   "mcptry-health-check": 2,
    "HorizontalProbe": 1,
-   "beyond-probe": 1,
+   "beyond-probe": 2,
    "talaria-catalog": 1,
-   "SealKeeper": 1
+   "SealKeeper": 2,
+   "Junius-MCP-Inspector": 1,
+   "og-rag-connected-mcp": 1,
+   "smartbench-quality-probe": 2,
+   "mcpindex-trust": 1,
+   "mcp2-research": 1,
+   "RankSharkBot": 1,
+   "DuamiBot": 1,
+   "ps-mcp-tools-probe": 2,
+   "kitscout-live-check": 1,
+   "agentgid-catalog": 1,
+   "hexagram-mcp-tool-watch": 1,
+   "serverdex-probe": 1,
+   "run.zero MCP Directory": 1,
+   "factanker-probe": 1,
+   "mcp": 2,
+   "protogrid-probe": 1,
+   "agentsindex-probe": 1,
+   "AnthropicClaudeAI": 2,
+   "claude-code": 4,
+   "mctop": 1,
+   "atpp-scan": 1,
+   "aip-catalog-probe": 1,
+   "claude-desktop": 1,
+   "plug.directory-prober": 1,
+   "Agensus-Probe": 1,
+   "NestDaddy MCP Directory": 1,
+   "other": 1
   },
   "bots": {
-   "sessions": 46,
+   "sessions": 128,
+   "searches": 1,
+   "otherCalls": 5
+  },
+  "checks": {
+   "sessions": 1,
    "searches": 0,
-   "otherCalls": 3
+   "otherCalls": 0
+  },
+  "searchApps": {
+   "bots:kitscout-live-check": 1
+  },
+  "people": {
+   "sessions": 6,
+   "searches": 0,
+   "otherCalls": 0
   }
  }
 }

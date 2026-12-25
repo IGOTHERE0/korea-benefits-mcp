@@ -8,7 +8,7 @@ import type { Benefit, TagGroup } from "../types.js";
 import { findSidoMentions, parseLeadingRegion } from "../regions.js";
 import { findSigunguMentions, placeFromOrgName } from "../sigungu.js";
 import { csvToObjects, decodeKorean } from "../csv.js";
-import { extractDates, str } from "../util.js";
+import { extractDates, medianPercents, str } from "../util.js";
 
 const NONE = /^(해당\s*없음|없음|무관|제한\s*없음|-|)$/;
 /** "○ 해당없음" 같은 글머리표를 걷어 낸다 */
@@ -29,8 +29,8 @@ export function parseBracketMax(text: string): number | undefined {
 
 /** "기준 중위소득 120% 이하" → 120 */
 export function parseMedianMax(text: string): number | undefined {
-  const m = text.match(/중위\s*소득\s*(\d{2,3})\s*%\s*(?:이하|이내|미만)/);
-  return m ? Number(m[1]) : undefined;
+  const ps = medianPercents(text);
+  return ps.length ? ps[ps.length - 1] : undefined;
 }
 
 /** 거주 지역 판정: 텍스트의 시군구·시도, 그다음 지자체 장학회 이름 */

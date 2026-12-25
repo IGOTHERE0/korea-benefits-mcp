@@ -137,3 +137,18 @@ export async function mapLimit<T, R>(items: T[], n: number, fn: (x: T) => Promis
 }
 
 export const SYNC_CONCURRENCY = () => Math.max(1, Number(process.env.SUBSIDY_MCP_SYNC_CONCURRENCY ?? "4"));
+
+/**
+ * 글에 나온 "중위소득 N% 이하/이내/미만/까지"를 모두 찾는다.
+ * 한 사업에 기준이 여러 개(유형별, 본인 가구·원가구 등)인 경우가 많아, 판정에는 가장 넓은 값(max)을 쓴다.
+ * 받을 수 있는 사람을 자동 판정에서 빼지 않기 위해서다.
+ */
+export function medianPercents(text: string): number[] {
+  const re = /중위\s*소득\s*(?:의\s*)?(\d{2,3})\s*%\s*(?:이하|이내|미만|까지)/g;
+  const out = new Set<number>();
+  for (const m of text.matchAll(re)) {
+    const v = Number(m[1]);
+    if (v >= 30 && v <= 300) out.add(v);
+  }
+  return [...out].sort((a, b) => a - b);
+}

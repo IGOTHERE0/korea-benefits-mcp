@@ -5,7 +5,7 @@
 import type { Benefit, TagGroup } from "../types.js";
 import { SIDO, parseLeadingRegion, sameSido, sidoFromCode } from "../regions.js";
 import { SIGUNGU } from "../sigungu.js";
-import { mapLimit, SYNC_CONCURRENCY, extractDates, fetchJson, num, redact, splitCodes, str } from "../util.js";
+import { mapLimit, SYNC_CONCURRENCY, extractDates, fetchJson, medianPercents, num, redact, splitCodes, str } from "../util.js";
 
 export const YOUTH_URL = process.env.YOUTH_API_URL || "https://www.youthcenter.go.kr/go/ythip/getPlcy";
 
@@ -126,8 +126,9 @@ export function normalizeYouth(p: Record<string, unknown>, zipNames: Map<string,
     notes.push("연소득 기준은 원문 단위(만원)와 개인/가구 기준을 확인하세요");
   } else if (earn === "0043003") {
     const etc = str(p.earnEtcCn);
-    const m = etc.match(/중위\s*소득\s*(?:의\s*)?(\d{2,3})\s*%\s*(?:이하|이내|미만)/);
-    if (m) medianIncomeMaxPercent = Number(m[1]);
+    const ps = medianPercents(etc);
+    if (ps.length) medianIncomeMaxPercent = ps[ps.length - 1];
+    if (ps.length > 1) notes.push(`원문에 소득 기준이 여러 개(${ps.map((v) => `${v}%`).join(", ")})라 가장 넓은 ${ps[ps.length - 1]}%로 판정했어요. 본인에게 맞는 기준을 확인하세요`);
     notes.push(`소득 조건: ${etc || "기타 (원문 확인)"}`);
   }
   const add = str(p.addAplyQlfcCndCn);

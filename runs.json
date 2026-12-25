@@ -618,31 +618,84 @@
    }
   },
   "2026-12-24T23:53:20.259Z": {
-   "sessions": 3,
+   "sessions": 87,
    "calls": {
-    "data_status": 8,
-    "find_benefits": 2,
-    "search_benefits": 3,
-    "get_benefit_detail": 1
+    "data_status": 14,
+    "find_benefits": 28,
+    "search_benefits": 21,
+    "get_benefit_detail": 25
    },
    "clients": {
-    "kbm-check": 2,
-    "AnthropicClaudeAI": 1
+    "kbm-check": 8,
+    "AnthropicClaudeAI": 1,
+    "glimind-probe": 5,
+    "contextdog": 3,
+    "ainet-probe": 3,
+    "alalanet-prober": 6,
+    "claude-code": 13,
+    "agent-tools.cloud": 1,
+    "Stream": 1,
+    "mcpbeat": 11,
+    "RankSharkBot": 1,
+    "mcptry-health-check": 1,
+    "InvokeRankBot": 1,
+    "glama": 2,
+    "botpolis-directory-check": 1,
+    "witan-liveness": 1,
+    "lookupd-probe": 1,
+    "agent-exchange": 1,
+    "bxzxxr-mcp-probe": 1,
+    "project-consulting-index-live-check": 1,
+    "AgentToolIndex": 1,
+    "mcpstation-check": 1,
+    "agent-collector": 1,
+    "lowdown-scanner": 1,
+    "mcp": 2,
+    "jsonry-probe": 1,
+    "mcpserverlist-validator": 1,
+    "g4agents-probe": 1,
+    "SealKeeper": 1,
+    "ProngBot": 1,
+    "syndai": 1,
+    "mcpindex-trust": 1,
+    "hultra-link": 1,
+    "alphaproxy-probe": 1,
+    "factanker-probe": 1,
+    "doesitmcp": 1,
+    "HANS": 2,
+    "agentalog-sonda": 1,
+    "mcp-client": 1,
+    "exodus": 1,
+    "bots.st-checker": 1,
+    "smartbench-quality-probe": 1
    },
    "checks": {
-    "sessions": 2,
-    "searches": 5,
-    "otherCalls": 8
+    "sessions": 8,
+    "searches": 69,
+    "otherCalls": 13
    },
    "searchApps": {
-    "checks:kbm-check": 4,
+    "checks:kbm-check": 68,
     "checks:unknown": 1,
-    "people:AnthropicClaudeAI": 1
+    "people:AnthropicClaudeAI": 1,
+    "people:claude-code": 4
    },
    "people": {
-    "sessions": 1,
-    "searches": 1,
+    "sessions": 14,
+    "searches": 5,
     "otherCalls": 0
+   },
+   "bots": {
+    "sessions": 65,
+    "searches": 0,
+    "otherCalls": 1
+   },
+   "webSearches": 72,
+   "webBy": {
+    "script": 72
+   },
+   "webScripts": {
+    "none@none": 72
    }
   }
  }

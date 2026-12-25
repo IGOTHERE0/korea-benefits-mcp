@@ -46,5 +46,5 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   writeFileSync(runsPath, JSON.stringify(runs, null, 1) + "\n");
   writeFileSync(usagePath, JSON.stringify(usage, null, 1) + "\n");
   for (const [d, x] of Object.entries(usage).slice(-7))
-    console.log(d, "켜짐", Object.keys(runs[d]).length, "사람 검색", (x.people?.searches ?? 0) + (x.webBy?.page ?? 0), "(MCP", x.people?.searches ?? 0, "+ 입력 화면", x.webBy?.page ?? 0, ") 봇 연결", x.bots?.sessions ?? "-", "점검 검색", x.checks?.searches ?? "-", "못 맞춤", x.unmatched?.searches ?? "-", "앱별", JSON.stringify(x.searchApps ?? {}));
+    console.log(d, "켜짐", Object.keys(runs[d]).length, "사람 검색", (x.people?.searches ?? 0) + (x.webBy?.page ?? 0), "(MCP", x.people?.searches ?? 0, "+ 입력 화면", x.webBy?.page ?? 0, ") 봇 연결", x.bots?.sessions ?? "-", "점검 검색", x.checks?.searches ?? "-", "못 맞춤", x.unmatched?.searches ?? "-", "앱별", JSON.stringify(x.searchApps ?? {}), "검색한 연결", JSON.stringify(x.searchConnections ?? {}));
 }

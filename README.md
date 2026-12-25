@@ -12,7 +12,7 @@
 - **Claude Code**: `claude mcp add --transport http benefits https://korea-benefits-mcp.onrender.com/mcp`
 - **그 밖의 MCP 클라이언트**: Streamable HTTP 주소로 위 주소를 넣으세요.
 
-연결한 뒤 "서울 관악구 사는 27살 취준생이고 혼자 월세 살아. 받을 수 있는 지원금 찾아줘"처럼 물어보면 됩니다. 입력한 조건은 저장하지 않으며(날짜별 연결·도구 호출 횟수만 익명으로 세어 `/stats`와 `stats` 브랜치에 공개합니다. 사람이 쓰는 앱(`people`), 목록·점검 봇(`bots`), 우리 점검(`checks`, 연결 이름 `kbm-check`)을 나눠 세고, 검색 수는 앱 이름별(`searchApps`)로도 세며, `last7.peopleSearches`가 최근 7일 실제 사람 검색 수입니다), 서버 코드는 이 저장소에 전부 공개되어 있습니다. 데이터는 하루 한 번 새로 받습니다. [개인정보 안내](https://korea-benefits-mcp.onrender.com/privacy) · [커넥터 사용 안내 (한국어·English)](docs/CONNECTOR.md)
+연결한 뒤 "서울 관악구 사는 27살 취준생이고 혼자 월세 살아. 받을 수 있는 지원금 찾아줘"처럼 물어보면 됩니다. 입력한 조건은 저장하지 않으며(날짜별 연결·도구 호출 횟수만 익명으로 세어 `/stats`와 `stats` 브랜치에 공개합니다. 사람이 쓰는 앱(`people`), 목록·점검 봇(`bots`), 우리 점검(`checks`, 연결 이름 `kbm-check`)을 나눠 세고, 검색 수(`searchApps`)와 검색한 연결 수(`searchConnections`)는 앱 이름별로도 세며, `last7.peopleSearches`가 최근 7일 실제 사람 검색 수입니다. [숫자 읽는 법](docs/USAGE.md)), 서버 코드는 이 저장소에 전부 공개되어 있습니다. 데이터는 하루 한 번 새로 받습니다. [개인정보 안내](https://korea-benefits-mcp.onrender.com/privacy) · [커넥터 사용 안내 (한국어·English)](docs/CONNECTOR.md)
 
 ## 데이터
 

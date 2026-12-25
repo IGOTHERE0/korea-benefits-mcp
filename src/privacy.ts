@@ -1,5 +1,5 @@
 /** 개인정보 안내 화면 (/privacy). 실제 코드가 하는 일만 적는다. 저장·기록 방식을 바꾸면 여기도 같이 고친다 */
-export const PRIVACY_UPDATED = "2026-12-24";
+export const PRIVACY_UPDATED = "2026-12-25";
 export const SUPPORT_URL = "https://github.com/IGOTHERE0/korea-benefits-mcp/issues";
 
 export const PRIVACY_HTML = `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -10,6 +10,7 @@ export const PRIVACY_HTML = `<!DOCTYPE html><html lang="ko"><head><meta charset=
 <h2>받는 정보와 쓰는 곳</h2><ul>
 <li><b>찾기 조건</b>: 나이, 성별, 사는 곳, 소득, 학생·취업 상태, 가구 형태, 관심 단어. 원하면 장애, 질환, 임신·출산, 보훈, 기초생활수급 여부도 넣을 수 있습니다. 모두 선택이며 그 요청의 결과를 만드는 데만 쓰고 저장하거나 기록에 남기지 않습니다.</li>
 <li><b>접속 주소(IP)와 프로그램 이름</b>: 과도한 요청을 막고 사용 횟수를 나눠 세는 데 씁니다. 서버 메모리에만 있고 서버가 다시 시작되면 사라집니다.</li>
+<li><b>연결 번호</b>: AI 앱이 연결할 때 서버가 무작위 번호를 만들어 줍니다. 같은 연결을 한 번만 세는 데 쓰고, 알아볼 수 없게 바꾼 값을 서버 메모리에만 둡니다. 서버가 다시 시작되면 사라지고 공개하지 않습니다.</li>
 <li><b>사용 횟수</b>: 날짜별 연결·검색 횟수, 연결한 앱 이름, 들어온 링크 이름만 셉니다. 누가 무엇을 찾았는지는 들어 있지 않습니다. 이 숫자는 <a href="/stats">/stats</a>와 GitHub 저장소에 공개하고 기한 없이 보관합니다.</li>
 <li><b>브라우저 표시</b>: 웹 화면은 첫 검색인지 알기 위해 브라우저 저장소에 표시(kbm_seen) 하나를 남깁니다. 브라우저의 사이트 데이터를 지우면 없어집니다.</li></ul>
 <p>이름, 연락처, 주민등록번호, 대화 내용은 요구하지 않습니다. 검색 칸에 넣지 마세요.</p>
@@ -25,6 +26,7 @@ export const PRIVACY_HTML = `<!DOCTYPE html><html lang="ko"><head><meta charset=
 <h2>What we receive and why</h2><ul>
 <li><b>Search conditions</b>: age, sex, region, income, student or job status, household type and keywords. You may also choose to give disability, illness, pregnancy or childbirth, veteran or basic-livelihood status. All are optional, used only to produce that response, and never stored or logged.</li>
 <li><b>IP address and client name</b>: used for rate limiting and to separate usage counts. Kept only in server memory and lost when the server restarts.</li>
+<li><b>Connection number</b>: the server gives each connecting AI app a random number, used to count one connection only once. Only a hashed form is kept, in server memory. It is lost when the server restarts and is never published.</li>
 <li><b>Usage counts</b>: daily totals of connections and searches, connecting app names and referral link names. They do not show who searched for what. They are published at <a href="/stats">/stats</a> and in the GitHub repository, and kept indefinitely.</li>
 <li><b>Browser marker</b>: the web page saves one local storage entry (kbm_seen) to tell whether a search is the first one. Clearing site data removes it.</li></ul>
 <p>We never ask for names, contact details, resident registration numbers or conversation content. Please do not enter them.</p>

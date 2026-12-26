@@ -598,45 +598,46 @@
   }
  },
  "2026-12-26": {
-  "sessions": 356,
+  "sessions": 445,
   "calls": {
-   "find_benefits": 4,
+   "find_benefits": 6,
    "data_status": 5,
-   "search_benefits": 2,
+   "search_benefits": 6,
    "__mcpcheckup_probe_nonexistent_tool__": 1,
-   "get_benefit_detail": 2
+   "get_benefit_detail": 2,
+   "__mcp_index_nonexistent__": 1
   },
   "clients": {
-   "mcpbeat": 75,
+   "mcpbeat": 92,
    "mcpcentral-scanner": 1,
    "botsrated-mcp-probe": 1,
-   "ainet-probe": 14,
-   "alalanet-prober": 32,
-   "glimind-probe": 20,
-   "agent-collector": 7,
+   "ainet-probe": 17,
+   "alalanet-prober": 41,
+   "glimind-probe": 23,
+   "agent-collector": 8,
    "quire": 1,
    "BonatraceBot": 1,
    "mcphub-snapshot": 1,
    "chathome-skills-probe": 1,
-   "contextdog": 15,
+   "contextdog": 18,
    "histor": 4,
    "apex-forge-studio": 2,
    "assetgalaxy-mcp-check": 1,
-   "glama": 12,
+   "glama": 15,
    "every-mcp-probe": 2,
-   "agent-trust-probe": 3,
+   "agent-trust-probe": 4,
    "yozorai-verify": 2,
-   "mcptry-health-check": 3,
+   "mcptry-health-check": 4,
    "HorizontalProbe": 1,
    "beyond-probe": 2,
    "talaria-catalog": 4,
-   "SealKeeper": 3,
+   "SealKeeper": 4,
    "Junius-MCP-Inspector": 1,
    "og-rag-connected-mcp": 1,
    "smartbench-quality-probe": 2,
    "mcpindex-trust": 3,
    "mcp2-research": 1,
-   "RankSharkBot": 4,
+   "RankSharkBot": 5,
    "DuamiBot": 1,
    "ps-mcp-tools-probe": 2,
    "kitscout-live-check": 1,
@@ -644,12 +645,12 @@
    "hexagram-mcp-tool-watch": 1,
    "serverdex-probe": 1,
    "run.zero MCP Directory": 1,
-   "factanker-probe": 3,
-   "mcp": 5,
+   "factanker-probe": 4,
+   "mcp": 6,
    "protogrid-probe": 3,
    "agentsindex-probe": 1,
    "AnthropicClaudeAI": 5,
-   "claude-code": 28,
+   "claude-code": 44,
    "mctop": 1,
    "atpp-scan": 1,
    "aip-catalog-probe": 1,
@@ -657,7 +658,7 @@
    "plug.directory-prober": 1,
    "Agensus-Probe": 1,
    "NestDaddy MCP Directory": 1,
-   "other": 32,
+   "other": 60,
    "mcpstation-check": 1,
    "lookupd-probe": 1,
    "lowdown-scanner": 2,
@@ -691,9 +692,9 @@
    "mcp-radar": 1
   },
   "bots": {
-   "sessions": 322,
-   "searches": 1,
-   "otherCalls": 8
+   "sessions": 394,
+   "searches": 5,
+   "otherCalls": 9
   },
   "checks": {
    "sessions": 1,
@@ -702,11 +703,12 @@
   },
   "searchApps": {
    "bots:kitscout-live-check": 1,
-   "people:claude-code": 3
+   "people:claude-code": 5,
+   "bots:debot-services": 4
   },
   "people": {
-   "sessions": 33,
-   "searches": 3,
+   "sessions": 50,
+   "searches": 5,
    "otherCalls": 2
   },
   "webSearches": 252,
@@ -714,7 +716,42 @@
    "check": 252
   },
   "searchConnections": {
-   "people:claude-code": 1
+   "people:claude-code": 2,
+   "bots:debot-services": 1
+  }
+ },
+ "2026-12-27": {
+  "sessions": 34,
+  "calls": {},
+  "clients": {
+   "mcp": 1,
+   "ainet-probe": 2,
+   "mcpbeat": 7,
+   "botsrated-mcp-probe": 1,
+   "glimind-probe": 3,
+   "alalanet-prober": 3,
+   "quire": 1,
+   "sarnai-sales": 1,
+   "mcptry-health-check": 1,
+   "glama": 1,
+   "agent-collector": 1,
+   "SealKeeper": 1,
+   "contextdog": 1,
+   "cupel-crawler": 1,
+   "agentsieve-bot": 1,
+   "mcphub-snapshot": 1,
+   "protogrid-probe": 1,
+   "mcp-observatory-probe": 1,
+   "histor": 1,
+   "every-mcp-probe": 1,
+   "ElectraIndexBot": 1,
+   "Toolpulse avanciq.comtoolpulse": 1,
+   "agent-trust-probe": 1
+  },
+  "bots": {
+   "sessions": 34,
+   "searches": 0,
+   "otherCalls": 0
   }
  }
 }

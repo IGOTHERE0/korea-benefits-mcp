@@ -713,43 +713,44 @@
  },
  "2026-12-26": {
   "2026-12-24T23:53:20.259Z": {
-   "sessions": 135,
+   "sessions": 174,
    "calls": {
     "find_benefits": 4,
-    "data_status": 1,
-    "search_benefits": 1
+    "data_status": 2,
+    "search_benefits": 2,
+    "__mcpcheckup_probe_nonexistent_tool__": 1
    },
    "clients": {
-    "mcpbeat": 32,
+    "mcpbeat": 40,
     "mcpcentral-scanner": 1,
     "botsrated-mcp-probe": 1,
-    "ainet-probe": 6,
-    "alalanet-prober": 15,
-    "glimind-probe": 10,
-    "agent-collector": 3,
+    "ainet-probe": 8,
+    "alalanet-prober": 17,
+    "glimind-probe": 12,
+    "agent-collector": 4,
     "quire": 1,
     "BonatraceBot": 1,
     "mcphub-snapshot": 1,
     "chathome-skills-probe": 1,
-    "contextdog": 6,
+    "contextdog": 8,
     "histor": 2,
     "apex-forge-studio": 2,
     "assetgalaxy-mcp-check": 1,
-    "glama": 5,
+    "glama": 6,
     "every-mcp-probe": 1,
     "agent-trust-probe": 2,
     "yozorai-verify": 2,
     "mcptry-health-check": 2,
     "HorizontalProbe": 1,
     "beyond-probe": 2,
-    "talaria-catalog": 1,
+    "talaria-catalog": 4,
     "SealKeeper": 2,
     "Junius-MCP-Inspector": 1,
     "og-rag-connected-mcp": 1,
     "smartbench-quality-probe": 2,
     "mcpindex-trust": 1,
     "mcp2-research": 1,
-    "RankSharkBot": 1,
+    "RankSharkBot": 2,
     "DuamiBot": 1,
     "ps-mcp-tools-probe": 2,
     "kitscout-live-check": 1,
@@ -762,7 +763,7 @@
     "protogrid-probe": 1,
     "agentsindex-probe": 1,
     "AnthropicClaudeAI": 2,
-    "claude-code": 4,
+    "claude-code": 13,
     "mctop": 1,
     "atpp-scan": 1,
     "aip-catalog-probe": 1,
@@ -770,12 +771,12 @@
     "plug.directory-prober": 1,
     "Agensus-Probe": 1,
     "NestDaddy MCP Directory": 1,
-    "other": 1
+    "other": 9
    },
    "bots": {
-    "sessions": 128,
+    "sessions": 158,
     "searches": 1,
-    "otherCalls": 5
+    "otherCalls": 6
    },
    "checks": {
     "sessions": 1,
@@ -783,12 +784,17 @@
     "otherCalls": 0
    },
    "searchApps": {
-    "bots:kitscout-live-check": 1
+    "bots:kitscout-live-check": 1,
+    "people:claude-code": 1
    },
    "people": {
-    "sessions": 6,
-    "searches": 0,
-    "otherCalls": 0
+    "sessions": 15,
+    "searches": 1,
+    "otherCalls": 1
+   },
+   "webSearches": 2,
+   "webBy": {
+    "check": 2
    }
   }
  }

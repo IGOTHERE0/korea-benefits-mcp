@@ -376,15 +376,46 @@ test("익명 사용량: 검색을 앱 이름별로 세고, 옛 세션 번호는 
   const groups = ["people", "bots", "checks", "unmatched"].reduce((s, g) => s + (d[g]?.searches ?? 0), 0);
   assert.equal(Object.values(apps()).reduce((s, n) => s + n, 0), groups);
 });
+
+test("익명 사용량: 검색한 연결은 앱 이름별로 한 번만 센다", async () => {
+  const { recordRpc, sessionIdFor, usageSnapshot } = await import("../src/usage.js");
+  const conns = () => ({ ...((Object.values(usageSnapshot().days).pop() as any).searchConnections ?? {}) }) as Record<string, number>;
+  const init = (name: string, src?: object) => recordRpc({ method: "initialize", params: { clientInfo: { name } } }, src)!;
+  const call = (src: object, name = "search_benefits", args: object = { query: "월세" }) => recordRpc({ method: "tools/call", params: { name, arguments: args } }, src);
+  const before = conns();
+  const last7 = usageSnapshot().last7.peopleSearchConnections;
+  const a = sessionIdFor(init("PlayMCP")), b = sessionIdFor(init("PlayMCP"));
+  for (const sid of [a, a, b, a]) call({ sid });
+  // 검색하지 않은 연결, 상태 확인만 한 연결은 세지 않는다
+  init("PlayMCP");
+  call({ sid: sessionIdFor(init("PlayMCP")) }, "data_status", {});
+  // 번호를 안 보내도 같은 곳의 마지막 연결로 세고, 뒤에 번호를 보내도 겹쳐 세지 않는다
+  const src = { ip: "7.7.7.7", ua: "x" };
+  const c = init("cursor", src);
+  call(src);
+  call(src);
+  call({ sid: sessionIdFor(c) });
+  // 다시 연결하면 새 연결이다
+  init("cursor", src);
+  call(src);
+  call({ sid: sessionIdFor(init("mcpbeat")) });
+  call({ ip: "6.6.6.6" }); // 어느 연결인지 모르면 세지 않는다
+  const after = conns();
+  const diff = Object.fromEntries(Object.keys(after).map((k) => [k, after[k] - (before[k] ?? 0)]).filter(([, n]) => n));
+  assert.deepEqual(diff, { "people:PlayMCP": 2, "people:cursor": 2, "bots:mcpbeat": 1 });
+  assert.equal(usageSnapshot().last7.peopleSearchConnections - last7, 4);
+  assert.ok(!JSON.stringify(usageSnapshot()).includes(c.id));
+});
+
 test("사용량 저장: 같은 켜짐은 큰 값, 다시 켜지면 더한다", async () => {
   const { pathToFileURL } = await import("node:url");
   const { join } = await import("node:path");
   const { PACKAGE_ROOT } = await import("../src/store.js");
   const { fromLegacy, mergeRuns, totals } = await import(pathToFileURL(join(PACKAGE_ROOT, ".github", "scripts", "merge-usage.mjs")).href);
-  const at = (startedAt: string, n: number) => ({ startedAt, days: { "2026-12-24": { sessions: n, people: { searches: n }, searchApps: { "people:PlayMCP": n } } } });
+  const at = (startedAt: string, n: number) => ({ startedAt, days: { "2026-12-24": { sessions: n, people: { searches: n }, searchApps: { "people:PlayMCP": n }, searchConnections: { "people:PlayMCP": 1 } } } });
   let runs = fromLegacy({ "2026-12-23": { sessions: 9 }, "2026-12-24": { sessions: 6, people: { searches: 6 } } });
   for (const now of [at("A", 10), at("A", 17), at("A", 17), at("B", 2), at("B", 3)]) runs = mergeRuns(runs, now);
   const t = totals(runs);
   assert.deepEqual(t["2026-12-23"], { sessions: 9 });
-  assert.deepEqual(t["2026-12-24"], { sessions: 26, people: { searches: 26 }, searchApps: { "people:PlayMCP": 20 } });
+  assert.deepEqual(t["2026-12-24"], { sessions: 26, people: { searches: 26 }, searchApps: { "people:PlayMCP": 20 }, searchConnections: { "people:PlayMCP": 2 } });
 });

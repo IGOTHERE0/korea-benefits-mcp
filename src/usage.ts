@@ -6,6 +6,7 @@
  * - people / bots / checks: 위 숫자를 "사람이 쓰는 앱", "목록·점검 봇", "우리 점검"으로 나눈 것
  *   people.searches 가 실제 사람이 조건을 넣고 찾은 횟수다
  * - searchApps: 검색을 "종류:앱 이름"별로 나눈 것 (예: "people:PlayMCP"). 앱 이름을 모르면 unknown
+ * - searchConnections: 검색을 한 번이라도 한 연결 수, 같은 방식으로 나눈 것. 연결 하나가 사람 한 명은 아니다 (docs/USAGE.md)
  */
 import { createHash, randomUUID } from "node:crypto";
 import { todayKST } from "./util.js";
@@ -58,6 +59,8 @@ interface Day {
   unmatched?: Group;
   /** 검색 수를 "종류:앱 이름"별로 나눈 것. 합은 네 묶음의 searches 합과 같다 */
   searchApps?: Record<string, number>;
+  /** 이날 처음 검색한 연결 수, "종류:앱 이름"별. 연결 하나는 처음 검색한 날에만 세므로 여러 날을 더해도 겹치지 않는다 */
+  searchConnections?: Record<string, number>;
 }
 
 const days = new Map<string, Day>();
@@ -84,6 +87,19 @@ const group = (d: Day, k: Kind | "unmatched"): Group => (d[k] ??= { sessions: 0,
 export interface App {
   kind: Kind;
   name: string;
+  /** 연결마다 새로 만드는 무작위 번호 */
+  id: string;
+}
+
+/** 이미 검색한 것으로 센 연결 번호 (해시). 메모리에만 있고 밖으로 내보내지 않는다. 넘치면 오래된 것부터 지운다 */
+const searched = new Set<string>();
+const MAX_SEARCHED = 20_000;
+function firstSearch(app: App): boolean {
+  const k = createHash("sha256").update(salt + app.id).digest("base64url").slice(0, 16);
+  if (searched.has(k)) return false;
+  if (searched.size >= MAX_SEARCHED) searched.delete(searched.values().next().value!);
+  searched.add(k);
+  return true;
 }
 
 /**
@@ -111,12 +127,12 @@ const hasArgs = (a: unknown) => !!a && typeof a === "object" && Object.values(a)
 
 const cleanName = (s: unknown) => String(s ?? "").replace(/[^\w.\- ]/g, "").slice(0, 40) || "unknown";
 
-/** 연결할 때 돌려주는 Mcp-Session-Id. 연결 종류와 앱 이름만 담는다 (예: people-3f2a….claude-code). 서버는 이 번호를 기억하지 않는다 */
-export const sessionIdFor = (app: App) => `${app.kind}-${randomUUID()}.${encodeURIComponent(app.name)}`;
+/** 연결할 때 돌려주는 Mcp-Session-Id. 연결 종류와 앱 이름만 담는다 (예: people-3f2a….claude-code). 서버는 이 번호로 상태를 이어 가지 않고, 검색한 연결을 셀 때만 해시로 기억한다 */
+export const sessionIdFor = (app: App) => `${app.kind}-${app.id}.${encodeURIComponent(app.name)}`;
 const appFromSid = (sid?: string): App | undefined => {
-  const m = /^(people|bots|checks)-[^.]*(?:\.(.*))?$/.exec(sid ?? "");
+  const m = /^(people|bots|checks)-([^.]*)(?:\.(.*))?$/.exec(sid ?? "");
   // 앱 이름이 없는 번호는 v0.3.10 까지의 연결이다
-  return m ? { kind: m[1] as Kind, name: cleanName(m[2]?.replace(/%20/g, " ")) } : undefined;
+  return m ? { kind: m[1] as Kind, name: cleanName(m[3]?.replace(/%20/g, " ")), id: m[2] } : undefined;
 };
 
 /**
@@ -137,7 +153,7 @@ export function recordRpc(body: unknown, src?: { ip?: string; ua?: string; sid?:
       bump(d.clients, name);
       const kind = classifyClient(name);
       group(d, kind).sessions++;
-      init = { kind, name };
+      init = { kind, name, id: randomUUID() };
       remember(k, init);
     } else if (method === "tools/call") {
       const d = day();
@@ -149,6 +165,7 @@ export function recordRpc(body: unknown, src?: { ip?: string; ua?: string; sid?:
       if (SEARCH_TOOLS.has(tool) && hasArgs(params?.arguments)) {
         g.searches++;
         bump((d.searchApps ??= {}), `${kind}:${app?.name ?? "unknown"}`);
+        if (app && firstSearch(app)) bump((d.searchConnections ??= {}), `${kind}:${app.name}`);
       } else g.otherCalls++;
     }
   }
@@ -170,6 +187,8 @@ export function usageSnapshot() {
       webCheckSearches: sum((d) => d.webBy?.check),
       webSearches: sum((d) => d.webSearches),
       webNewUsers: sum((d) => d.webNewUsers),
+      /** 검색을 한 번이라도 한 사람 앱 연결 수 (사람 수가 아니다) */
+      peopleSearchConnections: sum((d) => Object.entries(d.searchConnections ?? {}).reduce((s, [k, n]) => s + (k.startsWith("people:") ? n : 0), 0)),
       peopleSessions: sum((d) => d.people?.sessions),
       botSessions: sum((d) => d.bots?.sessions),
       checkSessions: sum((d) => d.checks?.sessions),

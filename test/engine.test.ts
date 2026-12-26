@@ -22,7 +22,9 @@ test("샘플 캐시: 세 출처가 원자료 모양에서 정규화된다", asyn
   const rent = c.benefits.find((b) => b.id === "gov24:SAMPLE000001")!;
   assert.equal(rent.eligibility.minAge, 19);
   assert.equal(rent.eligibility.maxAge, 34);
-  assert.deepEqual(rent.eligibility.incomeMedianBands, [1]);
+  // 코드는 0~50% 구간뿐이지만 원문(선정기준)은 60% 이하라 원문 값으로 판정
+  assert.equal(rent.eligibility.incomeMedianBands, undefined);
+  assert.equal(rent.eligibility.medianIncomeMaxPercent, 60);
   assert.deepEqual(rent.eligibility.groups[0].anyOf.sort(), ["family:homeless", "family:single_person"]);
   const gangnam = c.benefits.find((b) => b.id === "gov24:SAMPLE000003")!;
   assert.deepEqual(gangnam.region, { scope: "local", sido: ["서울특별시"], sigungu: ["강남구"], text: "서울특별시 강남구" });

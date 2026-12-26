@@ -798,51 +798,77 @@
    }
   },
   "2026-12-26T01:30:57.352Z": {
-   "sessions": 35,
+   "sessions": 182,
    "calls": {
     "get_benefit_detail": 2,
-    "data_status": 1
+    "data_status": 3
    },
    "clients": {
-    "mcpbeat": 7,
-    "AnthropicClaudeAI": 1,
-    "glimind-probe": 2,
+    "mcpbeat": 35,
+    "AnthropicClaudeAI": 3,
+    "glimind-probe": 8,
     "mcpstation-check": 1,
     "lookupd-probe": 1,
-    "lowdown-scanner": 1,
-    "claude-code": 3,
-    "glama": 1,
+    "lowdown-scanner": 2,
+    "claude-code": 15,
+    "glama": 6,
     "neuronto-introspect": 1,
-    "alalanet-prober": 2,
-    "contextdog": 1,
+    "alalanet-prober": 15,
+    "contextdog": 7,
     "g4agents-probe": 1,
     "ProngBot": 1,
     "agentsieve-bot": 1,
-    "ainet-probe": 1,
+    "ainet-probe": 6,
     "jsonry-probe": 1,
-    "mcpindex-trust": 1,
+    "mcpindex-trust": 2,
     "alphaproxy-probe": 1,
-    "agent-collector": 1,
-    "factanker-probe": 1,
+    "agent-collector": 3,
+    "factanker-probe": 2,
     "doesitmcp": 1,
     "hultra-link": 1,
-    "mcp": 1,
+    "mcp": 3,
     "exodus": 1,
-    "bots.st-checker": 1
+    "bots.st-checker": 1,
+    "protogrid-probe": 2,
+    "catalog-health": 2,
+    "proofbench-probe": 1,
+    "SealKeeper": 1,
+    "histor": 2,
+    "RankSharkBot": 2,
+    "mcp-observatory": 1,
+    "Level AI directory check": 1,
+    "agent2tool-survey": 1,
+    "anlyon-radar-indexer": 1,
+    "every-mcp-probe": 1,
+    "MCPProbe": 1,
+    "InvokeRankBot": 1,
+    "agent-trust-probe": 1,
+    "connectorrank": 1,
+    "FaceabotProbe": 1,
+    "PEAR": 1,
+    "rnwy-scanner": 1,
+    "hostedmcp-liveness": 1,
+    "posthog-mcp-registry-probe": 12,
+    "CyberXYZ-MCP-Check": 1,
+    "ryft-mcp-census": 1,
+    "PBAI Universal MCP Gateway": 1,
+    "mcp-radar": 1,
+    "mcptry-health-check": 1,
+    "other": 23
    },
    "webSearches": 250,
    "webBy": {
     "check": 250
    },
    "bots": {
-    "sessions": 31,
+    "sessions": 164,
     "searches": 0,
-    "otherCalls": 1
+    "otherCalls": 2
    },
    "people": {
-    "sessions": 4,
+    "sessions": 18,
     "searches": 2,
-    "otherCalls": 0
+    "otherCalls": 1
    },
    "searchApps": {
     "people:claude-code": 2

@@ -796,6 +796,60 @@
    "webBy": {
     "check": 2
    }
+  },
+  "2026-12-26T01:30:57.352Z": {
+   "sessions": 35,
+   "calls": {
+    "get_benefit_detail": 2,
+    "data_status": 1
+   },
+   "clients": {
+    "mcpbeat": 7,
+    "AnthropicClaudeAI": 1,
+    "glimind-probe": 2,
+    "mcpstation-check": 1,
+    "lookupd-probe": 1,
+    "lowdown-scanner": 1,
+    "claude-code": 3,
+    "glama": 1,
+    "neuronto-introspect": 1,
+    "alalanet-prober": 2,
+    "contextdog": 1,
+    "g4agents-probe": 1,
+    "ProngBot": 1,
+    "agentsieve-bot": 1,
+    "ainet-probe": 1,
+    "jsonry-probe": 1,
+    "mcpindex-trust": 1,
+    "alphaproxy-probe": 1,
+    "agent-collector": 1,
+    "factanker-probe": 1,
+    "doesitmcp": 1,
+    "hultra-link": 1,
+    "mcp": 1,
+    "exodus": 1,
+    "bots.st-checker": 1
+   },
+   "webSearches": 250,
+   "webBy": {
+    "check": 250
+   },
+   "bots": {
+    "sessions": 31,
+    "searches": 0,
+    "otherCalls": 1
+   },
+   "people": {
+    "sessions": 4,
+    "searches": 2,
+    "otherCalls": 0
+   },
+   "searchApps": {
+    "people:claude-code": 2
+   },
+   "searchConnections": {
+    "people:claude-code": 1
+   }
   }
  }
 }

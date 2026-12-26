@@ -598,30 +598,31 @@
   }
  },
  "2026-12-26": {
-  "sessions": 174,
+  "sessions": 209,
   "calls": {
    "find_benefits": 4,
-   "data_status": 2,
+   "data_status": 3,
    "search_benefits": 2,
-   "__mcpcheckup_probe_nonexistent_tool__": 1
+   "__mcpcheckup_probe_nonexistent_tool__": 1,
+   "get_benefit_detail": 2
   },
   "clients": {
-   "mcpbeat": 40,
+   "mcpbeat": 47,
    "mcpcentral-scanner": 1,
    "botsrated-mcp-probe": 1,
-   "ainet-probe": 8,
-   "alalanet-prober": 17,
-   "glimind-probe": 12,
-   "agent-collector": 4,
+   "ainet-probe": 9,
+   "alalanet-prober": 19,
+   "glimind-probe": 14,
+   "agent-collector": 5,
    "quire": 1,
    "BonatraceBot": 1,
    "mcphub-snapshot": 1,
    "chathome-skills-probe": 1,
-   "contextdog": 8,
+   "contextdog": 9,
    "histor": 2,
    "apex-forge-studio": 2,
    "assetgalaxy-mcp-check": 1,
-   "glama": 6,
+   "glama": 7,
    "every-mcp-probe": 1,
    "agent-trust-probe": 2,
    "yozorai-verify": 2,
@@ -633,7 +634,7 @@
    "Junius-MCP-Inspector": 1,
    "og-rag-connected-mcp": 1,
    "smartbench-quality-probe": 2,
-   "mcpindex-trust": 1,
+   "mcpindex-trust": 2,
    "mcp2-research": 1,
    "RankSharkBot": 2,
    "DuamiBot": 1,
@@ -643,12 +644,12 @@
    "hexagram-mcp-tool-watch": 1,
    "serverdex-probe": 1,
    "run.zero MCP Directory": 1,
-   "factanker-probe": 1,
-   "mcp": 2,
+   "factanker-probe": 2,
+   "mcp": 3,
    "protogrid-probe": 1,
    "agentsindex-probe": 1,
-   "AnthropicClaudeAI": 2,
-   "claude-code": 13,
+   "AnthropicClaudeAI": 3,
+   "claude-code": 16,
    "mctop": 1,
    "atpp-scan": 1,
    "aip-catalog-probe": 1,
@@ -656,12 +657,25 @@
    "plug.directory-prober": 1,
    "Agensus-Probe": 1,
    "NestDaddy MCP Directory": 1,
-   "other": 9
+   "other": 9,
+   "mcpstation-check": 1,
+   "lookupd-probe": 1,
+   "lowdown-scanner": 1,
+   "neuronto-introspect": 1,
+   "g4agents-probe": 1,
+   "ProngBot": 1,
+   "agentsieve-bot": 1,
+   "jsonry-probe": 1,
+   "alphaproxy-probe": 1,
+   "doesitmcp": 1,
+   "hultra-link": 1,
+   "exodus": 1,
+   "bots.st-checker": 1
   },
   "bots": {
-   "sessions": 158,
+   "sessions": 189,
    "searches": 1,
-   "otherCalls": 6
+   "otherCalls": 7
   },
   "checks": {
    "sessions": 1,
@@ -670,16 +684,19 @@
   },
   "searchApps": {
    "bots:kitscout-live-check": 1,
-   "people:claude-code": 1
+   "people:claude-code": 3
   },
   "people": {
-   "sessions": 15,
-   "searches": 1,
+   "sessions": 19,
+   "searches": 3,
    "otherCalls": 1
   },
-  "webSearches": 2,
+  "webSearches": 252,
   "webBy": {
-   "check": 2
+   "check": 252
+  },
+  "searchConnections": {
+   "people:claude-code": 1
   }
  }
 }

@@ -885,58 +885,91 @@
  },
  "2026-12-27": {
   "2026-12-26T01:30:57.352Z": {
-   "sessions": 85,
+   "sessions": 166,
    "calls": {
-    "data_status": 1,
-    "find_benefits": 1,
-    "search_benefits": 1
+    "data_status": 2,
+    "find_benefits": 2,
+    "search_benefits": 3,
+    "get_benefit_detail": 3
    },
    "clients": {
-    "mcp": 1,
-    "ainet-probe": 5,
-    "mcpbeat": 23,
+    "mcp": 3,
+    "ainet-probe": 8,
+    "mcpbeat": 38,
     "botsrated-mcp-probe": 1,
-    "glimind-probe": 7,
-    "alalanet-prober": 11,
+    "glimind-probe": 10,
+    "alalanet-prober": 18,
     "quire": 1,
     "sarnai-sales": 1,
-    "mcptry-health-check": 1,
-    "glama": 4,
-    "agent-collector": 3,
-    "SealKeeper": 1,
-    "contextdog": 5,
+    "mcptry-health-check": 2,
+    "glama": 6,
+    "agent-collector": 4,
+    "SealKeeper": 2,
+    "contextdog": 8,
     "cupel-crawler": 1,
     "agentsieve-bot": 1,
     "mcphub-snapshot": 1,
-    "protogrid-probe": 1,
+    "protogrid-probe": 2,
     "mcp-observatory-probe": 1,
-    "histor": 1,
+    "histor": 2,
     "every-mcp-probe": 1,
     "ElectraIndexBot": 1,
     "Toolpulse avanciq.comtoolpulse": 1,
-    "agent-trust-probe": 1,
+    "agent-trust-probe": 2,
     "HorizontalProbe": 1,
     "mcp-client": 1,
     "BonatraceBot": 1,
     "mcp2-research": 1,
-    "RankSharkBot": 1,
+    "RankSharkBot": 2,
     "hexagram-mcp-tool-watch": 1,
     "agentgid-catalog": 1,
     "run.zero MCP Directory": 1,
     "assetgalaxy-mcp-check": 1,
     "kitscout-live-check": 1,
-    "factanker-probe": 1
+    "factanker-probe": 1,
+    "connectorvet": 2,
+    "agentsindex-probe": 1,
+    "atpp-scan": 1,
+    "penomic": 3,
+    "talaria-catalog": 4,
+    "plug.directory-prober": 1,
+    "Agensus-Probe": 1,
+    "NestDaddy MCP Directory": 1,
+    "AnthropicClaudeAI": 1,
+    "claude-code": 12,
+    "StoaBot": 1,
+    "calledfirst": 1,
+    "ventru-health": 1,
+    "proofbench-probe": 1,
+    "agentcrush-check": 1,
+    "mcp-registry-enricher": 6,
+    "other": 1
    },
    "bots": {
-    "sessions": 85,
+    "sessions": 153,
     "searches": 1,
     "otherCalls": 2
    },
    "searchApps": {
-    "bots:kitscout-live-check": 1
+    "bots:kitscout-live-check": 1,
+    "people:claude-code": 6
    },
    "searchConnections": {
-    "bots:kitscout-live-check": 1
+    "bots:kitscout-live-check": 1,
+    "people:claude-code": 3
+   },
+   "people": {
+    "sessions": 13,
+    "searches": 6,
+    "otherCalls": 1
+   },
+   "webSearches": 136,
+   "webBy": {
+    "script": 136
+   },
+   "webScripts": {
+    "node@none": 52,
+    "none@none": 84
    }
   }
  }

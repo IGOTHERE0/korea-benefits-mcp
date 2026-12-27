@@ -32,6 +32,15 @@ export interface TagGroup {
   anyOf: Tag[];
 }
 
+/** 나이별 소득 규칙. 나이가 없으면 모든 나이, maxPercent 가 없으면 소득 무관 */
+export interface IncomeByAge {
+  minAge?: number;
+  maxAge?: number;
+  /** 기준 중위소득 % */
+  minPercent?: number;
+  maxPercent?: number;
+}
+
 export interface Eligibility {
   minAge?: number;
   maxAge?: number;
@@ -39,6 +48,8 @@ export interface Eligibility {
   incomeMedianBands?: number[];
   /** 기준 중위소득 몇 % 이하 (자유 텍스트에서 읽은 값) */
   medianIncomeMaxPercent?: number;
+  /** 나이마다 소득 기준이 다를 때. 그 나이의 규칙 중 하나라도 맞으면 통과하고, 위 두 값보다 먼저 쓴다 */
+  incomeByAge?: IncomeByAge[];
   /** 연소득 상한/하한 (만원) */
   annualIncomeMaxManwon?: number;
   annualIncomeMinManwon?: number;

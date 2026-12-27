@@ -3,6 +3,7 @@
  * 요청: https://www.youthcenter.go.kr/go/ythip/getPlcy  · 인증: apiKeyNm (온통청년 사이트에서 발급, 공공데이터포털 키와 다름)
  */
 import type { Benefit, TagGroup } from "../types.js";
+import { parseIncomeByAge } from "../income.js";
 import { SIDO, parseLeadingRegion, sameSido, sidoFromCode } from "../regions.js";
 import { SIGUNGU } from "../sigungu.js";
 import { mapLimit, SYNC_CONCURRENCY, extractDates, fetchJson, medianPercents, num, redact, splitCodes, str } from "../util.js";
@@ -117,6 +118,9 @@ export function normalizeYouth(p: Record<string, unknown>, zipNames: Map<string,
   let annualIncomeMaxManwon: number | undefined;
   let annualIncomeMinManwon: number | undefined;
   let medianIncomeMaxPercent: number | undefined;
+  const add = str(p.addAplyQlfcCndCn);
+  // 추가 자격 원문이 소득 조건 요약보다 자세해서 먼저 읽는다
+  const incomeByAge = parseIncomeByAge(add, minAge, maxAge) ?? parseIncomeByAge(str(p.earnEtcCn), minAge, maxAge);
   const earn = str(p.earnCndSeCd);
   if (earn === "0043002") {
     const mx = num(p.earnMaxAmt);
@@ -128,10 +132,9 @@ export function normalizeYouth(p: Record<string, unknown>, zipNames: Map<string,
     const etc = str(p.earnEtcCn);
     const ps = medianPercents(etc);
     if (ps.length) medianIncomeMaxPercent = ps[ps.length - 1];
-    if (ps.length > 1) notes.push(`원문에 소득 기준이 여러 개(${ps.map((v) => `${v}%`).join(", ")})라 가장 넓은 ${ps[ps.length - 1]}%로 판정했어요. 본인에게 맞는 기준을 확인하세요`);
+    if (ps.length > 1 && !incomeByAge) notes.push(`원문에 소득 기준이 여러 개(${ps.map((v) => `${v}%`).join(", ")})라 가장 넓은 ${ps[ps.length - 1]}%로 판정했어요. 본인에게 맞는 기준을 확인하세요`);
     notes.push(`소득 조건: ${etc || "기타 (원문 확인)"}`);
   }
-  const add = str(p.addAplyQlfcCndCn);
   if (add) notes.push(`추가 자격: ${add.slice(0, 200)}`);
   const ex = str(p.ptcpPrpTrgtCn);
   if (ex) notes.push(`참여 제한: ${ex.slice(0, 200)}`);
@@ -185,7 +188,7 @@ export function normalizeYouth(p: Record<string, unknown>, zipNames: Map<string,
     keywords: splitCodes(str(p.plcyKywdNm).replace(/,/g, " ")).concat([str(p.lclsfNm), str(p.mclsfNm)]).filter(Boolean),
     views: num(p.inqCnt),
     updatedAt: str(p.lastMdfcnDt) || undefined,
-    eligibility: { minAge, maxAge, annualIncomeMaxManwon, annualIncomeMinManwon, medianIncomeMaxPercent, marital, groups, notes },
+    eligibility: { minAge, maxAge, annualIncomeMaxManwon, annualIncomeMinManwon, medianIncomeMaxPercent, incomeByAge, marital, groups, notes },
     details: {
       정책키워드: str(p.plcyKywdNm),
       제공방법: PVSN[str(p.plcyPvsnMthdCd)] ?? "",

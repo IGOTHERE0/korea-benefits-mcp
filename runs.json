@@ -971,6 +971,102 @@
     "node@none": 52,
     "none@none": 84
    }
+  },
+  "2026-12-27T02:16:22.078Z": {
+   "sessions": 115,
+   "calls": {
+    "data_status": 2,
+    "get_benefit_detail": 60,
+    "find_benefits": 6,
+    "search_benefits": 2
+   },
+   "clients": {
+    "kbm-check": 1,
+    "alalanet-prober": 10,
+    "ainet-probe": 4,
+    "glimind-probe": 5,
+    "glide-mcp-index": 1,
+    "mcpbeat": 20,
+    "ProngBot": 1,
+    "agent-tools.cloud": 1,
+    "stackduke-mcp-scanner": 2,
+    "jsonry-probe": 1,
+    "factanker-probe": 1,
+    "mcpindex-trust": 2,
+    "alphaproxy-probe": 1,
+    "glama": 3,
+    "exodus": 1,
+    "bots.st-checker": 1,
+    "megaone-healthcheck": 1,
+    "doesitmcp": 1,
+    "hultra-link": 1,
+    "mcp": 2,
+    "claude-code": 7,
+    "contextdog": 4,
+    "AnthropicClaudeAI": 1,
+    "agent-collector": 2,
+    "mcplayer-gateway": 1,
+    "catalog-health": 4,
+    "RankSharkBot": 2,
+    "kbmcheck": 3,
+    "Level AI directory check": 1,
+    "histor": 1,
+    "protogrid-probe": 1,
+    "mcp-observatory": 1,
+    "every-mcp-probe": 1,
+    "BOTERNITY-MCP-Index": 1,
+    "agent2tool-survey": 1,
+    "Hivezor catalogue": 1,
+    "agent-trust-probe": 1,
+    "ToolVetProbe": 1,
+    "connectorrank": 1,
+    "catalog-inspect": 2,
+    "mcptry-health-check": 1,
+    "rnwy-scanner": 1,
+    "hostedmcp-liveness": 1,
+    "posthog-mcp-registry-probe": 5,
+    "sallim-mcp-index": 1,
+    "tested-mcp-directory": 1,
+    "AIID-RegistryBot": 1,
+    "trimtab-verifier": 1,
+    "wellknown-prober your listing httpswellk": 1,
+    "agentsieve-bot": 1,
+    "other": 4
+   },
+   "webSearches": 677,
+   "webBy": {
+    "check": 381,
+    "script": 296
+   },
+   "checks": {
+    "sessions": 1,
+    "searches": 4,
+    "otherCalls": 1
+   },
+   "searchApps": {
+    "checks:kbm-check": 4,
+    "people:claude-code": 18,
+    "bots:kbmcheck": 45
+   },
+   "searchConnections": {
+    "checks:kbm-check": 1,
+    "people:claude-code": 3,
+    "bots:kbmcheck": 3
+   },
+   "bots": {
+    "sessions": 106,
+    "searches": 45,
+    "otherCalls": 2
+   },
+   "people": {
+    "sessions": 8,
+    "searches": 18,
+    "otherCalls": 0
+   },
+   "webScripts": {
+    "node@none": 186,
+    "none@none": 110
+   }
   }
  }
 }

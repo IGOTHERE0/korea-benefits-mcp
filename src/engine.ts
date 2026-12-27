@@ -1,5 +1,6 @@
 import type { ApplyStatus, Benefit, Profile, SourceKey } from "./types.js";
 import { normalizeSido, sameSido } from "./regions.js";
+import { incomeExceptionCheck, incomeRulesFor, incomeRulesLabel, passesIncome } from "./income.js";
 import { todayKST } from "./util.js";
 
 export const TAG_LABEL: Record<string, string> = {
@@ -240,8 +241,32 @@ export function evaluate(b: Benefit, p: Profile, opts: MatchOptions = {}): Match
     }
   }
 
+  // 나이마다 다른 소득 기준 (예: 청년은 소득 무관, 35세부터 중위소득 100% 이하)
+  let exception: string | undefined;
+  const incomeRules = incomeRulesFor(e.incomeByAge ?? [], p.age);
+  if (incomeRules.length) {
+    const label = incomeRulesLabel(incomeRules);
+    const free = incomeRules.some((r) => r.maxPercent === undefined && r.minPercent === undefined);
+    if (p.medianIncomePercent !== undefined) {
+      if (incomeRules.some((r) => passesIncome(r, p.medianIncomePercent!))) {
+        reasons.push(`소득 조건 충족 (${label})`);
+        score += 2;
+      } else {
+        exception = incomeExceptionCheck(b, p, tags);
+        if (!exception) return undefined;
+        checks.unshift(exception);
+        maybe = true;
+      }
+    } else if (!free) {
+      checks.push(`소득 조건: ${label}`);
+      maybe = true;
+    }
+    if (p.age === undefined) checks.push("나이마다 소득 기준이 달라요. 나이를 알려 주면 더 정확해요");
+    else if (incomeRules.length > 1 && !exception) checks.push("유형마다 소득 기준이 달라요. 본인에게 맞는 유형을 원문에서 확인하세요");
+  }
+
   // 기준 중위소득
-  if (e.incomeMedianBands?.length) {
+  if (!incomeRules.length && e.incomeMedianBands?.length) {
     const label = bandsLabel(e.incomeMedianBands);
     if (p.medianIncomePercent !== undefined) {
       if (!e.incomeMedianBands.includes(medianBand(p.medianIncomePercent))) return undefined;
@@ -254,7 +279,7 @@ export function evaluate(b: Benefit, p: Profile, opts: MatchOptions = {}): Match
   }
 
   // 기준 중위소득 % 상한
-  if (e.medianIncomeMaxPercent !== undefined) {
+  if (!incomeRules.length && e.medianIncomeMaxPercent !== undefined) {
     if (p.medianIncomePercent !== undefined) {
       if (p.medianIncomePercent > e.medianIncomeMaxPercent) return undefined;
       reasons.push(`소득 조건 충족 (중위소득 ${e.medianIncomeMaxPercent}% 이하)`);

@@ -6,6 +6,7 @@
 import type { Benefit, TagGroup } from "../types.js";
 import { parseLeadingRegion } from "../regions.js";
 import { placeFromOrgName } from "../sigungu.js";
+import { parseIncomeByAge } from "../income.js";
 import { mapLimit, SYNC_CONCURRENCY, parseRanges, fetchJson, isYes, medianPercents, num, normalizeServiceKey, redact, str } from "../util.js";
 
 export const GOV24_BASE = process.env.GOV24_BASE_URL || "https://api.odcloud.kr/api/gov24/v3";
@@ -120,8 +121,10 @@ export function normalizeGov24(service: Record<string, unknown>, cond?: Record<s
 
   // 소득 구간 코드는 0~50·51~75·76~100·101~200% 네 칸뿐이라, 원문 기준(예: 200%, 120%, 60%)보다 좁게 찍힌 경우가 많다.
   // 원문의 기준 중위소득이 코드보다 넓으면 원문 값을 쓴다. 코드보다 좁으면 코드를 그대로 둔다(받을 사람을 빼지 않기 위해).
+  // 나이마다 기준이 다르면(국민취업지원제도 등) 코드 한 줄로는 나타낼 수 없어 나이별 규칙으로 판정한다.
   let medianIncomeMaxPercent: number | undefined;
-  if (incomeMedianBands) {
+  const incomeByAge = parseIncomeByAge(`${str(service["지원대상"])}\n${criteria}`, minAge, maxAge);
+  if (incomeMedianBands && !incomeByAge) {
     const ps = medianPercents(`${str(service["지원대상"])}\n${criteria}`);
     const textMax = ps[ps.length - 1];
     if (textMax !== undefined && textMax > BAND_UPPER[Math.max(...incomeMedianBands)]) {
@@ -154,7 +157,7 @@ export function normalizeGov24(service: Record<string, unknown>, cond?: Record<s
     keywords: [str(service["지원유형"]), str(service["서비스분야"]), userType].filter(Boolean),
     views: num(service["조회수"]),
     updatedAt: str(service["수정일시"]) || undefined,
-    eligibility: { minAge, maxAge, incomeMedianBands, medianIncomeMaxPercent, groups, businessOnly, notes },
+    eligibility: { minAge, maxAge, incomeMedianBands, medianIncomeMaxPercent, incomeByAge, groups, businessOnly, notes },
     details: {
       지원유형: str(service["지원유형"]),
       사용자구분: userType,

@@ -1,6 +1,7 @@
 import type { Benefit, CacheFile, Profile } from "./types.js";
 import { SOURCE_LABEL, SOURCE_SHORT } from "./types.js";
 import { ageLabel, applyStatus, bandsLabel, MatchResult, STATUS_LABEL, tagLabel } from "./engine.js";
+import { incomeRulesLabel } from "./income.js";
 import { truncate } from "./util.js";
 import { amountText, RankedResult } from "./rank.js";
 
@@ -108,8 +109,9 @@ export function formatDetail(b: Benefit, liveNote?: string): string {
   const e = b.eligibility;
   const cond: string[] = [];
   if (e.minAge !== undefined || e.maxAge !== undefined) cond.push(`나이: ${ageLabel(e.minAge, e.maxAge)}`);
-  if (e.incomeMedianBands) cond.push(`기준 중위소득 ${bandsLabel(e.incomeMedianBands)}`);
-  if (e.medianIncomeMaxPercent !== undefined) cond.push(`기준 중위소득 ${e.medianIncomeMaxPercent}% 이하`);
+  if (e.incomeByAge) for (const r of e.incomeByAge) cond.push(`소득(${r.minAge === undefined && r.maxAge === undefined ? "나이 공통" : ageLabel(r.minAge, r.maxAge)}): ${incomeRulesLabel([r])}`);
+  else if (e.incomeMedianBands) cond.push(`기준 중위소득 ${bandsLabel(e.incomeMedianBands)}`);
+  if (!e.incomeByAge && e.medianIncomeMaxPercent !== undefined) cond.push(`기준 중위소득 ${e.medianIncomeMaxPercent}% 이하`);
   if (e.annualIncomeMaxManwon !== undefined) cond.push(`연소득 상한: ${e.annualIncomeMaxManwon}만원`);
   if (e.scholarshipBracketMax !== undefined) cond.push(`학자금 지원구간: ${e.scholarshipBracketMax}구간 이내`);
   if (e.marital) cond.push(e.marital === "married" ? "기혼자" : "미혼자");

@@ -862,21 +862,63 @@
   }
  },
  "2026-12-28": {
-  "sessions": 11,
-  "calls": {},
+  "sessions": 103,
+  "calls": {
+   "data_status": 1
+  },
   "clients": {
    "blvkware-watchpin": 1,
-   "mcpbeat": 2,
-   "agentdirectory-exchange-health": 2,
+   "mcpbeat": 23,
+   "agentdirectory-exchange-health": 4,
    "botsrated-mcp-probe": 1,
    "mcp": 1,
    "AgentSLA-Oracle": 1,
    "agentprobe": 1,
-   "contextdog": 1,
-   "alalanet-prober": 1
+   "contextdog": 5,
+   "alalanet-prober": 11,
+   "quire": 1,
+   "glama": 4,
+   "glimind-probe": 7,
+   "PlayMCP": 6,
+   "mcphub-snapshot": 1,
+   "AnthropicClaudeAI": 1,
+   "agent-collector": 3,
+   "smartbench-quality-probe": 1,
+   "ainet-probe": 4,
+   "every-mcp-probe": 1,
+   "dexby": 1,
+   "agent-trust-probe": 1,
+   "histor": 1,
+   "protogrid-probe": 1,
+   "inspector-cli": 1,
+   "HorizontalProbe": 1,
+   "BonatraceBot": 1,
+   "mcp2-research": 1,
+   "mcpindex-trust": 1,
+   "RankSharkBot": 1,
+   "run.zero MCP Directory": 1,
+   "SealKeeper": 1,
+   "agentgid-catalog": 1,
+   "talaria-catalog": 4,
+   "exorails-gateway": 1,
+   "hexagram-mcp-tool-watch": 1,
+   "ps-mcp-tools-probe": 4,
+   "mcptry-health-check": 1,
+   "proofbench-probe": 1,
+   "factanker-probe": 1
   },
   "bots": {
-   "sessions": 11,
+   "sessions": 95,
+   "searches": 0,
+   "otherCalls": 1
+  },
+  "people": {
+   "sessions": 7,
+   "searches": 0,
+   "otherCalls": 0
+  },
+  "checks": {
+   "sessions": 1,
    "searches": 0,
    "otherCalls": 0
   }

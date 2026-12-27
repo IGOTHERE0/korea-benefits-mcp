@@ -84,6 +84,13 @@ test("청년정책의 국민취업지원제도: 추가 자격 원문으로 같�
   assert.equal(judge(b, { age: 45, medianIncomePercent: 110 })?.verdict, "maybe");
 });
 
+test("청년정책의 국민취업지원제도: 원문에 나이별 기준이 빠진 지역 항목(제주)도 같은 판정", () => {
+  const b = normalizeYouth({ plcyNo: "2", plcyNm: "국민취업지원제도", sprtTrgtMinAge: 15, sprtTrgtMaxAge: 69, earnCndSeCd: "0043003", earnEtcCn: "Ⅰ유형 중위소득60%이하, 중위소득120%이하 / Ⅱ유형 소득,재산무관" });
+  assert.equal(judge(b, { age: 27, medianIncomePercent: 250 })?.verdict, "match");
+  assert.equal(judge(b, { age: 45, medianIncomePercent: 100 })?.verdict, "match");
+  assert.equal(judge(b, { age: 45, medianIncomePercent: 110 })?.verdict, "maybe");
+});
+
 test("나이가 소득 앞·뒤 어느 쪽에 붙어도 읽음, 하한도 나이별로", () => {
   const gw = parseIncomeByAge("기준중위소득 120%초과 ~ 180%이하(만18세~34세 이하), 기준중위소득 180%이하(만35세~45세 이하)", 18, 45);
   assert.deepEqual(gw?.map((r) => [r.minAge, r.maxAge, r.minPercent, r.maxPercent]), [[18, 34, 120, 180], [35, 45, undefined, 180]]);

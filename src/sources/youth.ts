@@ -3,7 +3,7 @@
  * 요청: https://www.youthcenter.go.kr/go/ythip/getPlcy  · 인증: apiKeyNm (온통청년 사이트에서 발급, 공공데이터포털 키와 다름)
  */
 import type { Benefit, TagGroup } from "../types.js";
-import { parseIncomeByAge } from "../income.js";
+import { knownIncomeByAge, parseIncomeByAge } from "../income.js";
 import { SIDO, parseLeadingRegion, sameSido, sidoFromCode } from "../regions.js";
 import { SIGUNGU } from "../sigungu.js";
 import { mapLimit, SYNC_CONCURRENCY, extractDates, fetchJson, medianPercents, num, redact, splitCodes, str } from "../util.js";
@@ -120,7 +120,7 @@ export function normalizeYouth(p: Record<string, unknown>, zipNames: Map<string,
   let medianIncomeMaxPercent: number | undefined;
   const add = str(p.addAplyQlfcCndCn);
   // 추가 자격 원문이 소득 조건 요약보다 자세해서 먼저 읽는다
-  const incomeByAge = parseIncomeByAge(add, minAge, maxAge) ?? parseIncomeByAge(str(p.earnEtcCn), minAge, maxAge);
+  const incomeByAge = parseIncomeByAge(add, minAge, maxAge) ?? parseIncomeByAge(str(p.earnEtcCn), minAge, maxAge) ?? knownIncomeByAge(str(p.plcyNm), maxAge);
   const earn = str(p.earnCndSeCd);
   if (earn === "0043002") {
     const mx = num(p.earnMaxAmt);

@@ -60,6 +60,20 @@ export function incomeRulesLabel(rules: IncomeByAge[]): string {
   return min > 0 ? `기준 중위소득 ${min}~${max}%` : `기준 중위소득 ${max}% 이하`;
 }
 
+const isKua = (title: string) => /^국민취업지원제도$/.test(title.trim());
+
+/**
+ * 지역 고용센터가 올린 국민취업지원제도는 원문에 나이별 기준이 빠져 있다("Ⅱ유형 소득,재산무관"만 있음).
+ * 같은 전국 사업이므로 정부24 원문(149200005007)의 II유형 기준을 쓴다.
+ */
+export function knownIncomeByAge(title: string, maxAge?: number): IncomeByAge[] | undefined {
+  if (!isKua(title) || (maxAge !== undefined && maxAge <= 34)) return undefined;
+  return [
+    { minAge: 15, maxAge: 34 },
+    { minAge: 35, maxAge: 69, maxPercent: 100 },
+  ];
+}
+
 /** 입력값으로 알 수 있는 국민취업지원제도 특정계층 후보 */
 const KUA_GROUPS: [string, string][] = [
   ["special:basic_livelihood", "생계급여 수급자"],
@@ -82,7 +96,7 @@ const KUA_GROUPS: [string, string][] = [
  * 특정계층에는 신용회복지원자, 산재 장해자처럼 우리가 묻지 않는 것도 있어서, 나이만 맞으면 입력값으로는 예외가 아니라고 말할 수 없다.
  */
 export function incomeExceptionCheck(b: Pick<Benefit, "title" | "eligibility">, p: Profile, tags: Set<string>): string | undefined {
-  if (!/^국민취업지원제도$/.test(b.title.trim()) || p.age === undefined) return undefined;
+  if (!isKua(b.title) || p.age === undefined) return undefined;
   // 원문 나이(15~69세) 밖이면 예외도 해당하지 않는다
   if (!b.eligibility.incomeByAge?.some((r) => covers(r, p.age!))) return undefined;
   const mine = KUA_GROUPS.filter(([t]) => tags.has(t)).map(([, l]) => l);

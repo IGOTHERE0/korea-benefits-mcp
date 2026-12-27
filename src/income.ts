@@ -1,4 +1,4 @@
-import type { IncomeByAge } from "./types.js";
+import type { Benefit, IncomeByAge, Profile } from "./types.js";
 
 /**
  * 원문에서 "나이마다 다른 기준 중위소득 조건"을 읽는다.
@@ -58,6 +58,37 @@ export function incomeRulesLabel(rules: IncomeByAge[]): string {
   const max = Math.max(...rules.map((r) => r.maxPercent!));
   const min = Math.min(...rules.map((r) => r.minPercent ?? 0));
   return min > 0 ? `기준 중위소득 ${min}~${max}%` : `기준 중위소득 ${max}% 이하`;
+}
+
+/** 입력값으로 알 수 있는 국민취업지원제도 특정계층 후보 */
+const KUA_GROUPS: [string, string][] = [
+  ["special:basic_livelihood", "생계급여 수급자"],
+  ["special:veteran", "국가유공자 가구"],
+  ["family:single_parent", "한부모"],
+  ["family:north_korean_defector", "북한이탈주민"],
+  ["family:multicultural", "결혼이민자"],
+  ["occ:self_employed", "영세 자영업자"],
+  ["occ:freelancer", "노무제공자"],
+  ["occ:day_worker", "건설일용직"],
+];
+
+/**
+ * 소득이 기준을 넘어도 예외로 받을 수 있는 사업이면 확인할 것 한 줄을 돌려준다. 예외가 없으면 undefined.
+ *
+ * 국민취업지원제도: 정부24 원문에는 없지만 고용24 안내에 두 가지 예외가 있다 (2026-12-27 확인).
+ *  - 병역 기간만큼 청년 나이를 최대 37세까지 늘려 줌
+ *  - II유형 특정계층은 소득을 안 봄
+ * https://m.work24.go.kr/ua/z/z/1300/selectEmssRqutIntro.do
+ * 특정계층에는 신용회복지원자, 산재 장해자처럼 우리가 묻지 않는 것도 있어서, 나이만 맞으면 입력값으로는 예외가 아니라고 말할 수 없다.
+ */
+export function incomeExceptionCheck(b: Pick<Benefit, "title" | "eligibility">, p: Profile, tags: Set<string>): string | undefined {
+  if (!/^국민취업지원제도$/.test(b.title.trim()) || p.age === undefined) return undefined;
+  // 원문 나이(15~69세) 밖이면 예외도 해당하지 않는다
+  if (!b.eligibility.incomeByAge?.some((r) => covers(r, p.age!))) return undefined;
+  const mine = KUA_GROUPS.filter(([t]) => tags.has(t)).map(([, l]) => l);
+  const who = mine.length ? mine.join("·") : "기초연금·생계급여 수급자, 한부모, 결혼이민자, 신용회복지원자";
+  const army = p.age >= 35 && p.age <= 37 && p.sex !== "female" ? "군 복무를 했거나(그 기간만큼 37세까지 청년으로 인정) " : "";
+  return `소득은 기준을 넘지만 ${army}특정계층(${who} 등)이면 소득을 안 봐요. 해당하는지 고용센터(1350)에 확인하세요`;
 }
 
 /** 나이마다 소득 기준이 다를 때만 규칙을 돌려준다. 모든 나이가 같으면 undefined (기존 방식으로 판정) */

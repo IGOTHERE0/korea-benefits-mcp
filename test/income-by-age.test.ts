@@ -5,7 +5,7 @@ import { formatDetail } from "../src/format.js";
 import { parseIncomeByAge } from "../src/income.js";
 import { normalizeGov24 } from "../src/sources/gov24.js";
 import { normalizeYouth } from "../src/sources/youth.js";
-import type { Benefit } from "../src/types.js";
+import type { Benefit, Profile } from "../src/types.js";
 
 const opts = { today: "2026-12-27", includeClosed: true };
 const shows = (b: Benefit, age: number | undefined, medianIncomePercent?: number) =>
@@ -22,14 +22,42 @@ const svc = (name: string, text: string) => ({ 서비스ID: "X", 서비스명: n
 const kua = () =>
   normalizeGov24(svc("국민취업지원제도", KUA_TEXT), { JA0110: 15, JA0111: 70, JA0201: "Y", JA0202: "Y", JA0203: "Y", JA0204: "Y", JA0327: "Y", JA0410: "Y" });
 
-test("국민취업지원제도: 35세부터는 중위소득 100% 이하만 대상", () => {
+const judge = (b: Benefit, p: Profile, strict = false) => findForProfile([b], { occupations: ["job_seeker"], ...p }, { ...opts, strict })[0];
+
+test("국민취업지원제도: 35세부터 중위소득 100%까지는 조건 맞음", () => {
   const b = kua();
-  for (const age of [35, 50, 69, 70]) {
-    assert.ok(shows(b, age, 60), `${age}세 60%`);
-    assert.ok(shows(b, age, 100), `${age}세 100%`);
-    assert.ok(!shows(b, age, 101), `${age}세 101%`);
-    assert.ok(!shows(b, age, 200), `${age}세 200%`);
-  }
+  for (const age of [35, 50, 69]) for (const pct of [60, 100]) assert.equal(judge(b, { age, medianIncomePercent: pct })?.verdict, "match", `${age}세 ${pct}%`);
+});
+
+test("국민취업지원제도: 35세부터 100%를 넘으면 '대상'이 아니라 '확인 필요' + 무엇을 확인할지 한 줄", () => {
+  const b = kua();
+  for (const age of [35, 45, 69])
+    for (const pct of [101, 200, 300]) {
+      const r = judge(b, { age, medianIncomePercent: pct });
+      assert.equal(r?.verdict, "maybe", `${age}세 ${pct}%`);
+      assert.ok(!r.reasons.some((x) => x.includes("소득")));
+      assert.match(r.checks[0], /특정계층.*소득을 안 봐요.*1350/);
+      assert.equal(judge(b, { age, medianIncomePercent: pct }, true), undefined, "strict 면 빠짐");
+    }
+});
+
+test("국민취업지원제도: 예외 안내는 본인 조건에 맞춰 나옴", () => {
+  const b = kua();
+  const line = (p: Profile) => judge(b, { medianIncomePercent: 150, ...p }).checks[0];
+  assert.match(line({ age: 36, sex: "male" }), /군 복무/);
+  assert.match(line({ age: 37 }), /군 복무/);
+  assert.doesNotMatch(line({ age: 38, sex: "male" }), /군 복무/);
+  assert.doesNotMatch(line({ age: 36, sex: "female" }), /군 복무/);
+  assert.match(line({ age: 45, household: ["single_parent"] }), /특정계층\(한부모 등\)/);
+});
+
+test("국민취업지원제도: 예외가 아닌 게 분명하면 빠짐", () => {
+  const b = kua();
+  assert.equal(judge(b, { age: 70, medianIncomePercent: 150 }), undefined, "69세 초과");
+  assert.equal(judge(b, { age: 45, medianIncomePercent: 150, occupations: ["employee"], student: "none", household: [], special: [], pregnancy: "none" }), undefined, "구직자가 아님");
+  // 예외는 이 사업에만 있다
+  const other = { ...b, title: "다른 취업지원" };
+  assert.equal(judge(other, { age: 45, medianIncomePercent: 150 }), undefined);
 });
 
 test("국민취업지원제도: 15~34세는 II유형이 있어 소득이 높아도 빠지지 않음", () => {
@@ -53,7 +81,7 @@ test("청년정책의 국민취업지원제도: 추가 자격 원문으로 같�
   const b = normalizeYouth({ plcyNo: "1", plcyNm: "국민취업지원제도", sprtTrgtMinAge: 15, sprtTrgtMaxAge: 69, earnCndSeCd: "0043003", earnEtcCn: "Ⅰ유형 중위소득60%이하, 중위소득120%이하 / Ⅱ유형 소득,재산무관", addAplyQlfcCndCn: KUA_TEXT });
   assert.ok(shows(b, 27, 300));
   assert.ok(shows(b, 45, 100));
-  assert.ok(!shows(b, 45, 110));
+  assert.equal(judge(b, { age: 45, medianIncomePercent: 110 })?.verdict, "maybe");
 });
 
 test("나이가 소득 앞·뒤 어느 쪽에 붙어도 읽음, 하한도 나이별로", () => {

@@ -1172,6 +1172,116 @@
     "none@none": 97,
     "node@none": 95
    }
+  },
+  "2026-12-28T13:26:15.877Z": {
+   "sessions": 25,
+   "calls": {
+    "data_status": 1,
+    "search_benefits": 12,
+    "get_benefit_detail": 3,
+    "find_benefits": 2
+   },
+   "clients": {
+    "glimind-probe": 1,
+    "capability-index-ingest": 1,
+    "mcpwatch": 1,
+    "alalanet-prober": 3,
+    "mcpbeat": 4,
+    "otter": 1,
+    "ainet-probe": 1,
+    "stackduke-mcp-scanner": 1,
+    "botpolis-directory-check": 1,
+    "test": 3,
+    "contextdog": 1,
+    "stanchit": 1,
+    "claude-code": 1,
+    "glama": 1,
+    "agent-collector": 1,
+    "AgentWebCensus": 1,
+    "factanker-probe": 1,
+    "mcp": 1
+   },
+   "bots": {
+    "sessions": 21,
+    "searches": 0,
+    "otherCalls": 0
+   },
+   "webSearches": 12,
+   "webBy": {
+    "script": 12
+   },
+   "webScripts": {
+    "curl@none": 1,
+    "none@none": 11
+   },
+   "checks": {
+    "sessions": 3,
+    "searches": 17,
+    "otherCalls": 1
+   },
+   "searchApps": {
+    "checks:test": 17
+   },
+   "searchConnections": {
+    "checks:test": 3
+   },
+   "people": {
+    "sessions": 1,
+    "searches": 0,
+    "otherCalls": 0
+   }
+  }
+ },
+ "2026-12-29": {
+  "2026-12-28T13:26:15.877Z": {
+   "sessions": 89,
+   "calls": {
+    "data_status": 1
+   },
+   "clients": {
+    "glimind-probe": 8,
+    "mcpbeat": 23,
+    "botsrated-mcp-probe": 1,
+    "alalanet-prober": 11,
+    "ainet-probe": 4,
+    "mcp": 1,
+    "mcpx": 1,
+    "quire": 1,
+    "SealKeeper": 1,
+    "contextdog": 4,
+    "blvkware-watchpin": 1,
+    "mcphub-snapshot": 1,
+    "OCKLU Hyper Market  PAUL regu MARKUS  St": 1,
+    "agent-collector": 2,
+    "protogrid-probe": 1,
+    "ocklu-healer": 1,
+    "mcp-health-check": 2,
+    "glama": 3,
+    "agentprobe": 1,
+    "every-mcp-probe": 1,
+    "InvokeRankBot": 1,
+    "talaria-catalog": 4,
+    "HorizontalProbe": 1,
+    "aether-radar": 1,
+    "toolsentinel-research-crawler": 1,
+    "FaceabotProbe": 1,
+    "histor": 1,
+    "ventru-health": 1,
+    "run.zero MCP Directory": 1,
+    "mcp2-research": 1,
+    "mcpindex-trust": 1,
+    "RankSharkBot": 1,
+    "teppi-probe": 1,
+    "agent-trust-probe": 1,
+    "agentgid-catalog": 1,
+    "hexagram-mcp-tool-watch": 1,
+    "mcp-inventory": 1
+   },
+   "bots": {
+    "sessions": 89,
+    "searches": 0,
+    "otherCalls": 1
+   }
   }
  }
 }

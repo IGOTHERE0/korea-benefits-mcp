@@ -79,6 +79,9 @@ export function webFind(data: CacheFile, a: Record<string, unknown>) {
       provider: r.benefit.provider,
       verdict: r.verdict === "match" ? "조건 맞음" : "확인 필요",
       status: STATUS_LABEL[r.status],
+      // 신청 기간(YYYY-MM-DD). 원문에 없으면 null. 돈 지도 앱의 캘린더(.ics)·마감 알림에 쓴다
+      applyStart: r.benefit.applyStart ?? null,
+      applyEnd: r.benefit.applyEnd ?? null,
       amount: amountText(r.rank),
       amountWon: r.rank.amount ? r.rank.amount.totalWon : null,
       amountKind: r.rank.amount?.kind ?? null,

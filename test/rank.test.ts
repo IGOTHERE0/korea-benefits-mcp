@@ -162,4 +162,11 @@ test("MCP·웹 결과가 순위와 금액을 보여 준다", async () => {
   const w = webFind(c, { age: 25, region: "서울", district: "강남구", employment: ["job_seeker"], household: ["single_person"] });
   assert.equal(w.items[0].rank, 1);
   assert.ok(typeof w.items[0].amount === "string" && w.items[0].why.length > 0);
+  // 신청 기간 칸: 원문 날짜가 있으면 그대로, 없으면 null
+  for (const it of w.items) {
+    const b = c.benefits.find((x) => x.id === it.id)!;
+    assert.equal(it.applyEnd, b.applyEnd ?? null);
+    assert.equal(it.applyStart, b.applyStart ?? null);
+    if (it.applyEnd) assert.match(it.applyEnd, /^\d{4}-\d{2}-\d{2}$/);
+  }
 });

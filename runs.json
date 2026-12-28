@@ -1082,42 +1082,46 @@
  },
  "2026-12-28": {
   "2026-12-27T02:16:22.078Z": {
-   "sessions": 103,
+   "sessions": 194,
    "calls": {
-    "data_status": 1
+    "data_status": 4,
+    "__verifymcp_auth_probe_668b8973dd714160_": 1,
+    "find_benefits": 1,
+    "search_benefits": 1,
+    "__mcpcheckup_probe_nonexistent_tool__": 1
    },
    "clients": {
     "blvkware-watchpin": 1,
-    "mcpbeat": 23,
+    "mcpbeat": 39,
     "agentdirectory-exchange-health": 4,
     "botsrated-mcp-probe": 1,
-    "mcp": 1,
+    "mcp": 4,
     "AgentSLA-Oracle": 1,
     "agentprobe": 1,
-    "contextdog": 5,
-    "alalanet-prober": 11,
+    "contextdog": 9,
+    "alalanet-prober": 19,
     "quire": 1,
-    "glama": 4,
-    "glimind-probe": 7,
+    "glama": 7,
+    "glimind-probe": 13,
     "PlayMCP": 6,
     "mcphub-snapshot": 1,
-    "AnthropicClaudeAI": 1,
-    "agent-collector": 3,
+    "AnthropicClaudeAI": 3,
+    "agent-collector": 4,
     "smartbench-quality-probe": 1,
-    "ainet-probe": 4,
+    "ainet-probe": 7,
     "every-mcp-probe": 1,
     "dexby": 1,
-    "agent-trust-probe": 1,
-    "histor": 1,
-    "protogrid-probe": 1,
+    "agent-trust-probe": 2,
+    "histor": 2,
+    "protogrid-probe": 2,
     "inspector-cli": 1,
     "HorizontalProbe": 1,
     "BonatraceBot": 1,
     "mcp2-research": 1,
     "mcpindex-trust": 1,
-    "RankSharkBot": 1,
+    "RankSharkBot": 2,
     "run.zero MCP Directory": 1,
-    "SealKeeper": 1,
+    "SealKeeper": 2,
     "agentgid-catalog": 1,
     "talaria-catalog": 4,
     "exorails-gateway": 1,
@@ -1125,22 +1129,48 @@
     "ps-mcp-tools-probe": 4,
     "mcptry-health-check": 1,
     "proofbench-probe": 1,
-    "factanker-probe": 1
+    "factanker-probe": 1,
+    "zelsu-marketplace-probe": 1,
+    "verifymcp-probe": 3,
+    "agentsindex-probe": 1,
+    "FaceabotProbe": 1,
+    "atpp-scan": 1,
+    "plug.directory-prober": 1,
+    "Agensus-Probe": 1,
+    "NestDaddy MCP Directory": 1,
+    "claude-code": 14,
+    "StoaBot": 1,
+    "agent-safety-index": 1,
+    "other": 14
    },
    "bots": {
-    "sessions": 95,
+    "sessions": 168,
+    "searches": 1,
+    "otherCalls": 6
+   },
+   "people": {
+    "sessions": 23,
     "searches": 0,
     "otherCalls": 1
    },
-   "people": {
-    "sessions": 7,
+   "checks": {
+    "sessions": 3,
     "searches": 0,
     "otherCalls": 0
    },
-   "checks": {
-    "sessions": 1,
-    "searches": 0,
-    "otherCalls": 0
+   "searchApps": {
+    "bots:kitscout-live-check": 1
+   },
+   "searchConnections": {
+    "bots:kitscout-live-check": 1
+   },
+   "webSearches": 192,
+   "webBy": {
+    "script": 192
+   },
+   "webScripts": {
+    "none@none": 97,
+    "node@none": 95
    }
   }
  }

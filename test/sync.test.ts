@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { spawn } from "node:child_process";
 import { PACKAGE_ROOT } from "../src/store.js";
+import { isTestService, syncGov24 } from "../src/sources/gov24.js";
 
 /** 가짜 정부24·온통청년 서버로 sync 명령 전체(쪽 넘기기, 키 처리, 캐시 저장)를 확인한다 */
 test("sync: 여러 쪽을 받아 캐시에 저장하고 키를 디코딩한다", async () => {
@@ -95,4 +96,30 @@ test("sync: 0건 응답이면 잠시 뒤 다시 받는다", async () => {
   assert.ok(listCalls >= 2, "0건 뒤에 다시 불러야 함");
   const cache = JSON.parse(await readFile(join(dir, "benefits.json"), "utf8"));
   assert.equal(cache.sources.gov24.count, list.length);
+});
+
+const svc = (id: string, name: string, support: string) => ({ 서비스ID: id, 서비스명: name, 지원내용: support });
+
+test("시험용 글만 거르고 이름에 테스트가 든 진짜 지원금은 남긴다", () => {
+  // 정부24 원문 (2026-12-29 확인)
+  assert.ok(isTestService(svc("174100000034", "온라인 신청 시연 테스트(운영)1", "신청 테스트 입니다.test \r\n{{7*7}}")));
+  assert.ok(isTestService(svc("174100000034", "이름이 바뀐 글", "")), "확인한 글은 내용이 바뀌어도 거른다");
+  assert.ok(isTestService(svc("999", "온라인 신청 테스트", "테스트입니다")));
+  assert.ok(!isTestService(svc("1", "청년정책 아이디어 콘테스트 추진", "상금 100만원")));
+  assert.ok(!isTestService(svc("2", "중소기업 제품 테스트 비용 지원", "테스트 비용의 50%를 지원합니다")));
+  assert.ok(!isTestService(svc("3", "임시 예방접종 지원", "예방접종 실시")));
+});
+
+test("syncGov24: 받은 목록에서 시험용 글이 빠진다", async () => {
+  const rows = [svc("174100000034", "온라인 신청 시연 테스트(운영)1", "신청 테스트 입니다."), svc("2", "제품 테스트 비용 지원", "비용의 50% 지원")];
+  const orig = globalThis.fetch;
+  globalThis.fetch = (async (u: any) => {
+    const data = String(u).includes("serviceList") ? rows : [];
+    return new Response(JSON.stringify({ totalCount: data.length, data }), { headers: { "content-type": "application/json" } });
+  }) as typeof fetch;
+  try {
+    assert.deepEqual((await syncGov24("k")).map((b) => b.id), ["gov24:2"]);
+  } finally {
+    globalThis.fetch = orig;
+  }
 });

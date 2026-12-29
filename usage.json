@@ -966,51 +966,54 @@
   }
  },
  "2026-12-29": {
-  "sessions": 223,
+  "sessions": 396,
   "calls": {
-   "data_status": 2,
-   "find_benefits": 3,
-   "__mcpcheckup_probe_nonexistent_tool__": 1
+   "data_status": 5,
+   "find_benefits": 10,
+   "__mcpcheckup_probe_nonexistent_tool__": 1,
+   "search_benefits": 12,
+   "get_benefit_detail": 10,
+   "__mcp_index_nonexistent__": 1
   },
   "clients": {
-   "glimind-probe": 16,
-   "mcpbeat": 49,
+   "glimind-probe": 26,
+   "mcpbeat": 83,
    "botsrated-mcp-probe": 1,
-   "alalanet-prober": 24,
+   "alalanet-prober": 41,
    "ainet-probe": 4,
-   "mcp": 4,
+   "mcp": 7,
    "mcpx": 1,
    "quire": 1,
-   "SealKeeper": 3,
-   "contextdog": 10,
+   "SealKeeper": 4,
+   "contextdog": 17,
    "blvkware-watchpin": 1,
    "mcphub-snapshot": 1,
    "OCKLU Hyper Market  PAUL regu MARKUS  St": 1,
-   "agent-collector": 4,
-   "protogrid-probe": 2,
+   "agent-collector": 7,
+   "protogrid-probe": 4,
    "ocklu-healer": 1,
-   "mcp-health-check": 2,
-   "glama": 7,
+   "mcp-health-check": 3,
+   "glama": 13,
    "agentprobe": 1,
-   "every-mcp-probe": 1,
+   "every-mcp-probe": 2,
    "InvokeRankBot": 1,
    "talaria-catalog": 4,
    "HorizontalProbe": 1,
    "aether-radar": 1,
-   "toolsentinel-research-crawler": 1,
+   "toolsentinel-research-crawler": 2,
    "FaceabotProbe": 1,
-   "histor": 2,
+   "histor": 4,
    "ventru-health": 1,
    "run.zero MCP Directory": 1,
    "mcp2-research": 1,
-   "mcpindex-trust": 2,
-   "RankSharkBot": 3,
+   "mcpindex-trust": 3,
+   "RankSharkBot": 5,
    "teppi-probe": 1,
    "agent-trust-probe": 2,
    "agentgid-catalog": 1,
    "hexagram-mcp-tool-watch": 1,
    "mcp-inventory": 1,
-   "mcptry-health-check": 1,
+   "mcptry-health-check": 2,
    "agentsindex-probe": 1,
    "atpp-scan": 1,
    "smartbench-quality-probe": 2,
@@ -1021,24 +1024,24 @@
    "NestDaddy MCP Directory": 1,
    "burs-ia-verificador": 1,
    "AgentWebCensus": 3,
-   "AnthropicClaudeAI": 3,
-   "claude-code": 12,
-   "other": 35
+   "AnthropicClaudeAI": 5,
+   "claude-code": 29,
+   "other": 97
   },
   "bots": {
-   "sessions": 205,
-   "searches": 0,
-   "otherCalls": 6
+   "sessions": 345,
+   "searches": 1,
+   "otherCalls": 10
   },
   "people": {
-   "sessions": 15,
-   "searches": 0,
-   "otherCalls": 0
+   "sessions": 34,
+   "searches": 15,
+   "otherCalls": 1
   },
   "checks": {
-   "sessions": 3,
-   "searches": 0,
-   "otherCalls": 0
+   "sessions": 17,
+   "searches": 11,
+   "otherCalls": 1
   },
   "webSearches": 96,
   "webBy": {
@@ -1047,6 +1050,16 @@
   "webScripts": {
    "none@none": 43,
    "node@none": 53
+  },
+  "searchApps": {
+   "bots:kitscout-live-check": 1,
+   "checks:test": 11,
+   "people:claude-code": 15
+  },
+  "searchConnections": {
+   "bots:kitscout-live-check": 1,
+   "checks:test": 11,
+   "people:claude-code": 2
   }
  }
 }

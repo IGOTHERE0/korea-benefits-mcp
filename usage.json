@@ -966,29 +966,31 @@
   }
  },
  "2026-12-29": {
-  "sessions": 89,
+  "sessions": 223,
   "calls": {
-   "data_status": 1
+   "data_status": 2,
+   "find_benefits": 3,
+   "__mcpcheckup_probe_nonexistent_tool__": 1
   },
   "clients": {
-   "glimind-probe": 8,
-   "mcpbeat": 23,
+   "glimind-probe": 16,
+   "mcpbeat": 49,
    "botsrated-mcp-probe": 1,
-   "alalanet-prober": 11,
+   "alalanet-prober": 24,
    "ainet-probe": 4,
-   "mcp": 1,
+   "mcp": 4,
    "mcpx": 1,
    "quire": 1,
-   "SealKeeper": 1,
-   "contextdog": 4,
+   "SealKeeper": 3,
+   "contextdog": 10,
    "blvkware-watchpin": 1,
    "mcphub-snapshot": 1,
    "OCKLU Hyper Market  PAUL regu MARKUS  St": 1,
-   "agent-collector": 2,
-   "protogrid-probe": 1,
+   "agent-collector": 4,
+   "protogrid-probe": 2,
    "ocklu-healer": 1,
    "mcp-health-check": 2,
-   "glama": 3,
+   "glama": 7,
    "agentprobe": 1,
    "every-mcp-probe": 1,
    "InvokeRankBot": 1,
@@ -997,22 +999,54 @@
    "aether-radar": 1,
    "toolsentinel-research-crawler": 1,
    "FaceabotProbe": 1,
-   "histor": 1,
+   "histor": 2,
    "ventru-health": 1,
    "run.zero MCP Directory": 1,
    "mcp2-research": 1,
-   "mcpindex-trust": 1,
-   "RankSharkBot": 1,
+   "mcpindex-trust": 2,
+   "RankSharkBot": 3,
    "teppi-probe": 1,
-   "agent-trust-probe": 1,
+   "agent-trust-probe": 2,
    "agentgid-catalog": 1,
    "hexagram-mcp-tool-watch": 1,
-   "mcp-inventory": 1
+   "mcp-inventory": 1,
+   "mcptry-health-check": 1,
+   "agentsindex-probe": 1,
+   "atpp-scan": 1,
+   "smartbench-quality-probe": 2,
+   "agent-exchange": 1,
+   "ToolVetProbe": 1,
+   "plug.directory-prober": 1,
+   "Agensus-Probe": 1,
+   "NestDaddy MCP Directory": 1,
+   "burs-ia-verificador": 1,
+   "AgentWebCensus": 3,
+   "AnthropicClaudeAI": 3,
+   "claude-code": 12,
+   "other": 35
   },
   "bots": {
-   "sessions": 89,
+   "sessions": 205,
    "searches": 0,
-   "otherCalls": 1
+   "otherCalls": 6
+  },
+  "people": {
+   "sessions": 15,
+   "searches": 0,
+   "otherCalls": 0
+  },
+  "checks": {
+   "sessions": 3,
+   "searches": 0,
+   "otherCalls": 0
+  },
+  "webSearches": 96,
+  "webBy": {
+   "script": 96
+  },
+  "webScripts": {
+   "none@none": 43,
+   "node@none": 53
   }
  }
 }

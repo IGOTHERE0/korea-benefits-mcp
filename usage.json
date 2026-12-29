@@ -966,26 +966,26 @@
   }
  },
  "2026-12-29": {
-  "sessions": 396,
+  "sessions": 441,
   "calls": {
-   "data_status": 5,
-   "find_benefits": 10,
+   "data_status": 7,
+   "find_benefits": 13,
    "__mcpcheckup_probe_nonexistent_tool__": 1,
-   "search_benefits": 12,
-   "get_benefit_detail": 10,
+   "search_benefits": 16,
+   "get_benefit_detail": 13,
    "__mcp_index_nonexistent__": 1
   },
   "clients": {
-   "glimind-probe": 26,
-   "mcpbeat": 83,
+   "glimind-probe": 29,
+   "mcpbeat": 92,
    "botsrated-mcp-probe": 1,
-   "alalanet-prober": 41,
+   "alalanet-prober": 45,
    "ainet-probe": 4,
    "mcp": 7,
    "mcpx": 1,
    "quire": 1,
    "SealKeeper": 4,
-   "contextdog": 17,
+   "contextdog": 18,
    "blvkware-watchpin": 1,
    "mcphub-snapshot": 1,
    "OCKLU Hyper Market  PAUL regu MARKUS  St": 1,
@@ -993,15 +993,15 @@
    "protogrid-probe": 4,
    "ocklu-healer": 1,
    "mcp-health-check": 3,
-   "glama": 13,
+   "glama": 14,
    "agentprobe": 1,
    "every-mcp-probe": 2,
    "InvokeRankBot": 1,
-   "talaria-catalog": 4,
+   "talaria-catalog": 5,
    "HorizontalProbe": 1,
    "aether-radar": 1,
    "toolsentinel-research-crawler": 2,
-   "FaceabotProbe": 1,
+   "FaceabotProbe": 2,
    "histor": 4,
    "ventru-health": 1,
    "run.zero MCP Directory": 1,
@@ -1016,7 +1016,7 @@
    "mcptry-health-check": 2,
    "agentsindex-probe": 1,
    "atpp-scan": 1,
-   "smartbench-quality-probe": 2,
+   "smartbench-quality-probe": 4,
    "agent-exchange": 1,
    "ToolVetProbe": 1,
    "plug.directory-prober": 1,
@@ -1025,41 +1025,99 @@
    "burs-ia-verificador": 1,
    "AgentWebCensus": 3,
    "AnthropicClaudeAI": 5,
-   "claude-code": 29,
-   "other": 97
+   "claude-code": 41,
+   "other": 108
   },
   "bots": {
-   "sessions": 345,
+   "sessions": 377,
    "searches": 1,
-   "otherCalls": 10
+   "otherCalls": 11
   },
   "people": {
-   "sessions": 34,
-   "searches": 15,
-   "otherCalls": 1
+   "sessions": 46,
+   "searches": 21,
+   "otherCalls": 2
   },
   "checks": {
-   "sessions": 17,
-   "searches": 11,
-   "otherCalls": 1
+   "sessions": 18,
+   "searches": 14,
+   "otherCalls": 2
   },
-  "webSearches": 96,
+  "webSearches": 183,
   "webBy": {
-   "script": 96
+   "script": 183
   },
   "webScripts": {
-   "none@none": 43,
-   "node@none": 53
+   "none@none": 97,
+   "node@none": 86
   },
   "searchApps": {
    "bots:kitscout-live-check": 1,
    "checks:test": 11,
-   "people:claude-code": 15
+   "people:claude-code": 21,
+   "checks:kbm-check": 3
   },
   "searchConnections": {
    "bots:kitscout-live-check": 1,
    "checks:test": 11,
-   "people:claude-code": 2
+   "people:claude-code": 5,
+   "checks:kbm-check": 1
+  }
+ },
+ "2026-12-30": {
+  "sessions": 91,
+  "calls": {
+   "find_benefits": 2,
+   "search_benefits": 1,
+   "get_benefit_detail": 1
+  },
+  "clients": {
+   "talaria-catalog": 3,
+   "botsrated-mcp-probe": 1,
+   "alalanet-prober": 11,
+   "mcptry-health-check": 1,
+   "glide-mcp-index": 1,
+   "mcpbeat": 23,
+   "contextdog": 5,
+   "mcp": 1,
+   "agent-collector": 3,
+   "quire": 1,
+   "glimind-probe": 6,
+   "glama": 3,
+   "Wayfinder": 1,
+   "mcphub-snapshot": 1,
+   "arabi-agent": 1,
+   "every-mcp-probe": 1,
+   "SealKeeper": 2,
+   "blvkware-watchpin": 1,
+   "run.zero MCP Directory": 1,
+   "protogrid-probe": 1,
+   "AgentSLA-Oracle": 1,
+   "HorizontalProbe": 1,
+   "agentprobe": 1,
+   "histor": 1,
+   "mcp2-research": 1,
+   "mcpindex-trust": 1,
+   "RankSharkBot": 1,
+   "ps-mcp-tools-probe": 2,
+   "burs-ia-verificador": 1,
+   "synthvisa-mcp-status": 1,
+   "agentgid-catalog": 1,
+   "mcp4copilot-probe": 2,
+   "hexagram-mcp-tool-watch": 1,
+   "ToolVetProbe": 1,
+   "ElectraIndexBot": 1,
+   "wellknown-prober your listing httpswellk": 1,
+   "Stream": 1,
+   "mcpyp-incremental": 1,
+   "beyond-probe": 1,
+   "OLKOT test": 1,
+   "factanker-probe": 1
+  },
+  "bots": {
+   "sessions": 91,
+   "searches": 0,
+   "otherCalls": 4
   }
  }
 }

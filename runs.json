@@ -1424,24 +1424,24 @@
  },
  "2026-12-31": {
   "2026-12-28T13:26:15.877Z": {
-   "sessions": 44,
+   "sessions": 134,
    "calls": {
     "find_benefits": 2
    },
    "clients": {
     "botsrated-mcp-probe": 1,
-    "mcpbeat": 10,
+    "mcpbeat": 34,
     "ps-mcp-tools-probe": 2,
-    "agent-collector": 2,
-    "glimind-probe": 4,
-    "alalanet-prober": 5,
-    "glama": 2,
-    "mcp": 1,
+    "agent-collector": 4,
+    "glimind-probe": 9,
+    "alalanet-prober": 17,
+    "glama": 5,
+    "mcp": 3,
     "quire": 1,
-    "protogrid-probe": 1,
-    "contextdog": 2,
+    "protogrid-probe": 2,
+    "contextdog": 7,
     "run.zero MCP Directory": 1,
-    "mcptry-health-check": 1,
+    "mcptry-health-check": 2,
     "apex-forge-studio": 2,
     "inspector-cli": 1,
     "mcphub-snapshot": 1,
@@ -1451,10 +1451,37 @@
     "CyberXYZ-MCP-Check": 1,
     "blvkware-watchpin": 1,
     "wellknown-prober your listing httpswellk": 1,
-    "claude-code": 1
+    "claude-code": 3,
+    "histor": 2,
+    "ventru-health": 1,
+    "agentprobe": 1,
+    "mcp2-research": 1,
+    "tested-mcp-directory": 1,
+    "mcpindex-trust": 1,
+    "smartbench-quality-probe": 3,
+    "RankSharkBot": 1,
+    "every-mcp-probe": 1,
+    "SealKeeper": 1,
+    "agentgid-catalog": 1,
+    "hexagram-mcp-tool-watch": 1,
+    "penomic": 3,
+    "proofbench-probe": 1,
+    "addrbook-probe": 1,
+    "factanker-probe": 1,
+    "serverdex-probe": 1,
+    "agentsindex-probe": 1,
+    "generic-mcp-client": 1,
+    "sarnai-sales": 2,
+    "atpp-scan": 1,
+    "software-catalog-research": 1,
+    "plug.directory-prober": 1,
+    "Agensus-Probe": 1,
+    "NestDaddy MCP Directory": 1,
+    "StoaBot": 1,
+    "agent-trust-probe": 1
    },
    "bots": {
-    "sessions": 42,
+    "sessions": 130,
     "searches": 0,
     "otherCalls": 2
    },
@@ -1464,7 +1491,7 @@
     "otherCalls": 0
    },
    "people": {
-    "sessions": 1,
+    "sessions": 3,
     "searches": 0,
     "otherCalls": 0
    }

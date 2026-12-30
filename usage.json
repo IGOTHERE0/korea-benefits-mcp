@@ -1065,45 +1065,46 @@
   }
  },
  "2026-12-30": {
-  "sessions": 91,
+  "sessions": 178,
   "calls": {
-   "find_benefits": 2,
-   "search_benefits": 1,
-   "get_benefit_detail": 1
+   "find_benefits": 3,
+   "search_benefits": 4,
+   "get_benefit_detail": 1,
+   "__mcpcheckup_probe_nonexistent_tool__": 1
   },
   "clients": {
    "talaria-catalog": 3,
    "botsrated-mcp-probe": 1,
-   "alalanet-prober": 11,
-   "mcptry-health-check": 1,
+   "alalanet-prober": 21,
+   "mcptry-health-check": 2,
    "glide-mcp-index": 1,
-   "mcpbeat": 23,
-   "contextdog": 5,
-   "mcp": 1,
-   "agent-collector": 3,
+   "mcpbeat": 40,
+   "contextdog": 9,
+   "mcp": 3,
+   "agent-collector": 5,
    "quire": 1,
-   "glimind-probe": 6,
-   "glama": 3,
+   "glimind-probe": 13,
+   "glama": 7,
    "Wayfinder": 1,
    "mcphub-snapshot": 1,
    "arabi-agent": 1,
    "every-mcp-probe": 1,
-   "SealKeeper": 2,
+   "SealKeeper": 3,
    "blvkware-watchpin": 1,
    "run.zero MCP Directory": 1,
-   "protogrid-probe": 1,
+   "protogrid-probe": 2,
    "AgentSLA-Oracle": 1,
    "HorizontalProbe": 1,
    "agentprobe": 1,
-   "histor": 1,
+   "histor": 2,
    "mcp2-research": 1,
    "mcpindex-trust": 1,
-   "RankSharkBot": 1,
+   "RankSharkBot": 2,
    "ps-mcp-tools-probe": 2,
    "burs-ia-verificador": 1,
    "synthvisa-mcp-status": 1,
    "agentgid-catalog": 1,
-   "mcp4copilot-probe": 2,
+   "mcp4copilot-probe": 4,
    "hexagram-mcp-tool-watch": 1,
    "ToolVetProbe": 1,
    "ElectraIndexBot": 1,
@@ -1112,12 +1113,33 @@
    "mcpyp-incremental": 1,
    "beyond-probe": 1,
    "OLKOT test": 1,
-   "factanker-probe": 1
+   "factanker-probe": 1,
+   "tested-mcp-directory": 1,
+   "agentsindex-probe": 1,
+   "atpp-scan": 1,
+   "plug.directory-prober": 1,
+   "proofbench-probe": 1,
+   "Agensus-Probe": 1,
+   "NestDaddy MCP Directory": 1,
+   "AnthropicClaudeAI": 1,
+   "claude-code": 8,
+   "other": 18
   },
   "bots": {
-   "sessions": 91,
+   "sessions": 169,
    "searches": 0,
-   "otherCalls": 4
+   "otherCalls": 6
+  },
+  "people": {
+   "sessions": 9,
+   "searches": 3,
+   "otherCalls": 0
+  },
+  "searchApps": {
+   "people:claude-code": 3
+  },
+  "searchConnections": {
+   "people:claude-code": 1
   }
  }
 }

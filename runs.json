@@ -1335,44 +1335,46 @@
  },
  "2026-12-30": {
   "2026-12-28T13:26:15.877Z": {
-   "sessions": 317,
+   "sessions": 418,
    "calls": {
-    "find_benefits": 3,
-    "search_benefits": 6,
+    "find_benefits": 4,
+    "search_benefits": 7,
     "get_benefit_detail": 1,
     "__mcpcheckup_probe_nonexistent_tool__": 1,
-    "data_status": 2
+    "data_status": 4,
+    "__verifymcp_auth_probe_04f1f1533c40e24f_": 1,
+    "__mcp_index_nonexistent__": 1
    },
    "clients": {
-    "talaria-catalog": 3,
+    "talaria-catalog": 7,
     "botsrated-mcp-probe": 1,
-    "alalanet-prober": 35,
-    "mcptry-health-check": 2,
+    "alalanet-prober": 46,
+    "mcptry-health-check": 3,
     "glide-mcp-index": 1,
-    "mcpbeat": 69,
-    "contextdog": 15,
-    "mcp": 6,
-    "agent-collector": 7,
+    "mcpbeat": 90,
+    "contextdog": 19,
+    "mcp": 7,
+    "agent-collector": 8,
     "quire": 1,
-    "glimind-probe": 22,
-    "glama": 11,
+    "glimind-probe": 28,
+    "glama": 14,
     "Wayfinder": 1,
     "mcphub-snapshot": 1,
     "arabi-agent": 1,
     "every-mcp-probe": 2,
-    "SealKeeper": 4,
+    "SealKeeper": 5,
     "blvkware-watchpin": 1,
     "run.zero MCP Directory": 1,
-    "protogrid-probe": 3,
+    "protogrid-probe": 4,
     "AgentSLA-Oracle": 1,
     "HorizontalProbe": 1,
     "agentprobe": 1,
-    "histor": 3,
+    "histor": 4,
     "mcp2-research": 1,
     "mcpindex-trust": 3,
-    "RankSharkBot": 4,
+    "RankSharkBot": 5,
     "ps-mcp-tools-probe": 2,
-    "burs-ia-verificador": 1,
+    "burs-ia-verificador": 2,
     "synthvisa-mcp-status": 1,
     "agentgid-catalog": 1,
     "mcp4copilot-probe": 4,
@@ -1384,7 +1386,7 @@
     "mcpyp-incremental": 1,
     "beyond-probe": 2,
     "OLKOT test": 1,
-    "factanker-probe": 3,
+    "factanker-probe": 4,
     "tested-mcp-directory": 1,
     "agentsindex-probe": 1,
     "atpp-scan": 1,
@@ -1393,28 +1395,78 @@
     "Agensus-Probe": 1,
     "NestDaddy MCP Directory": 1,
     "AnthropicClaudeAI": 2,
-    "claude-code": 22,
-    "other": 64
+    "claude-code": 35,
+    "other": 94
    },
    "bots": {
-    "sessions": 293,
-    "searches": 2,
-    "otherCalls": 8
+    "sessions": 381,
+    "searches": 3,
+    "otherCalls": 13
    },
    "people": {
-    "sessions": 24,
+    "sessions": 37,
     "searches": 3,
     "otherCalls": 0
    },
    "searchApps": {
     "people:claude-code": 3,
     "bots:mcp-client": 1,
-    "bots:mcp-check": 1
+    "bots:mcp-check": 1,
+    "bots:kitscout-live-check": 1
    },
    "searchConnections": {
     "people:claude-code": 1,
     "bots:mcp-client": 1,
-    "bots:mcp-check": 1
+    "bots:mcp-check": 1,
+    "bots:kitscout-live-check": 1
+   }
+  }
+ },
+ "2026-12-31": {
+  "2026-12-28T13:26:15.877Z": {
+   "sessions": 44,
+   "calls": {
+    "find_benefits": 2
+   },
+   "clients": {
+    "botsrated-mcp-probe": 1,
+    "mcpbeat": 10,
+    "ps-mcp-tools-probe": 2,
+    "agent-collector": 2,
+    "glimind-probe": 4,
+    "alalanet-prober": 5,
+    "glama": 2,
+    "mcp": 1,
+    "quire": 1,
+    "protogrid-probe": 1,
+    "contextdog": 2,
+    "run.zero MCP Directory": 1,
+    "mcptry-health-check": 1,
+    "apex-forge-studio": 2,
+    "inspector-cli": 1,
+    "mcphub-snapshot": 1,
+    "7it-mcp-check": 1,
+    "ToolVetProbe": 1,
+    "HorizontalProbe": 1,
+    "CyberXYZ-MCP-Check": 1,
+    "blvkware-watchpin": 1,
+    "wellknown-prober your listing httpswellk": 1,
+    "claude-code": 1
+   },
+   "bots": {
+    "sessions": 42,
+    "searches": 0,
+    "otherCalls": 2
+   },
+   "checks": {
+    "sessions": 1,
+    "searches": 0,
+    "otherCalls": 0
+   },
+   "people": {
+    "sessions": 1,
+    "searches": 0,
+    "otherCalls": 0
    }
   }
  }

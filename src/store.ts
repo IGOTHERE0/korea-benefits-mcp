@@ -7,6 +7,7 @@ import type { Benefit, CacheFile, SourceKey, SourceMeta } from "./types.js";
 import { normalizeGov24 } from "./sources/gov24.js";
 import { normalizeYouth } from "./sources/youth.js";
 import { parseScholarshipCsv } from "./sources/scholarship.js";
+import { applyCorrection } from "./corrections.js";
 import { str } from "./util.js";
 
 export const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -39,7 +40,7 @@ export function replaceSource(c: CacheFile | undefined, source: SourceKey, items
     version: 1,
     generatedAt: new Date().toISOString(),
     sources: { ...base.sources, [source]: { ...meta, count: items.length } },
-    benefits: base.benefits.filter((b) => b.source !== source).concat(items),
+    benefits: base.benefits.filter((b) => b.source !== source).concat(items.map(applyCorrection)),
   };
 }
 

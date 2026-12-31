@@ -169,6 +169,19 @@ export function normalizeGov24(service: Record<string, unknown>, cond?: Record<s
   };
 }
 
+/** 정부24 원문으로 시험용 글임을 확인한 서비스ID. 원문이 조금 바뀌어도(이름 끝에 "1"이 붙는 등) 계속 거른다 */
+const KNOWN_TEST_IDS = new Set(["174100000034"]);
+
+/**
+ * 정부24 운영 자료에 섞여 들어온 시험용 글인지.
+ * 이름에 "테스트"가 들어간 진짜 지원금(콘테스트, 제품 테스트 비용 지원 등)을 빼지 않도록,
+ * 이름에 "테스트"가 있고 지원내용이 "(신청) 테스트입니다"로 시작할 때만 시험용으로 본다.
+ */
+export function isTestService(service: Record<string, unknown>): boolean {
+  if (KNOWN_TEST_IDS.has(str(service["서비스ID"]))) return true;
+  return /테스트/.test(str(service["서비스명"])) && /^\s*(신청\s*)?테스트\s*입니다/.test(str(service["지원내용"]));
+}
+
 /** 상세 API 응답에서 목록에 없는 항목만 골라 붙인다 */
 export function mergeGov24Detail(b: Benefit, detail: Record<string, unknown>): Benefit {
   const extra: Record<string, string> = {};
@@ -218,7 +231,7 @@ export async function syncGov24(rawKey: string, log: (m: string) => void = () =>
   const key = normalizeServiceKey(rawKey);
   const [services, conds] = await Promise.all([fetchAllPages("serviceList", key, 500, log), fetchAllPages("supportConditions", key, 500, log)]);
   const condMap = new Map(conds.map((c) => [str(c["서비스ID"]), c]));
-  return services.map((s) => normalizeGov24(s, condMap.get(str(s["서비스ID"]))));
+  return services.filter((s) => !isTestService(s)).map((s) => normalizeGov24(s, condMap.get(str(s["서비스ID"]))));
 }
 
 export async function fetchGov24Detail(rawKey: string, serviceId: string): Promise<Record<string, unknown> | undefined> {

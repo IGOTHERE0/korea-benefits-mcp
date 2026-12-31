@@ -1152,18 +1152,18 @@
   }
  },
  "2026-12-31": {
-  "sessions": 340,
+  "sessions": 343,
   "calls": {
    "find_benefits": 6,
    "__mcpcheckup_probe_nonexistent_tool__": 1,
-   "search_benefits": 9,
-   "data_status": 8,
+   "search_benefits": 11,
+   "data_status": 9,
    "yozorai_no_such_tool": 1,
-   "get_benefit_detail": 3
+   "get_benefit_detail": 4
   },
   "clients": {
    "botsrated-mcp-probe": 1,
-   "mcpbeat": 77,
+   "mcpbeat": 78,
    "ps-mcp-tools-probe": 2,
    "agent-collector": 7,
    "glimind-probe": 22,
@@ -1212,17 +1212,18 @@
    "NestDaddy MCP Directory": 2,
    "StoaBot": 1,
    "agent-trust-probe": 2,
-   "other": 60
+   "other": 60,
+   "kbm-check": 2
   },
   "bots": {
-   "sessions": 305,
+   "sessions": 306,
    "searches": 0,
    "otherCalls": 10
   },
   "checks": {
-   "sessions": 1,
-   "searches": 0,
-   "otherCalls": 0
+   "sessions": 3,
+   "searches": 3,
+   "otherCalls": 1
   },
   "people": {
    "sessions": 34,
@@ -1230,10 +1231,12 @@
    "otherCalls": 6
   },
   "searchApps": {
-   "people:claude-code": 12
+   "people:claude-code": 12,
+   "checks:kbm-check": 3
   },
   "searchConnections": {
-   "people:claude-code": 3
+   "people:claude-code": 3,
+   "checks:kbm-check": 1
   }
  }
 }

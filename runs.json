@@ -1424,26 +1424,27 @@
  },
  "2026-12-31": {
   "2026-12-28T13:26:15.877Z": {
-   "sessions": 259,
+   "sessions": 340,
    "calls": {
     "find_benefits": 6,
     "__mcpcheckup_probe_nonexistent_tool__": 1,
-    "search_benefits": 7,
-    "data_status": 5,
-    "yozorai_no_such_tool": 1
+    "search_benefits": 9,
+    "data_status": 8,
+    "yozorai_no_such_tool": 1,
+    "get_benefit_detail": 3
    },
    "clients": {
     "botsrated-mcp-probe": 1,
-    "mcpbeat": 61,
+    "mcpbeat": 77,
     "ps-mcp-tools-probe": 2,
-    "agent-collector": 6,
-    "glimind-probe": 16,
-    "alalanet-prober": 30,
-    "glama": 9,
-    "mcp": 5,
+    "agent-collector": 7,
+    "glimind-probe": 22,
+    "alalanet-prober": 38,
+    "glama": 12,
+    "mcp": 6,
     "quire": 1,
-    "protogrid-probe": 3,
-    "contextdog": 12,
+    "protogrid-probe": 4,
+    "contextdog": 15,
     "run.zero MCP Directory": 1,
     "mcptry-health-check": 3,
     "apex-forge-studio": 3,
@@ -1455,23 +1456,23 @@
     "CyberXYZ-MCP-Check": 1,
     "blvkware-watchpin": 1,
     "wellknown-prober your listing httpswellk": 1,
-    "claude-code": 16,
-    "histor": 3,
+    "claude-code": 32,
+    "histor": 4,
     "ventru-health": 1,
     "agentprobe": 1,
     "mcp2-research": 1,
     "tested-mcp-directory": 1,
     "mcpindex-trust": 3,
-    "smartbench-quality-probe": 3,
+    "smartbench-quality-probe": 4,
     "RankSharkBot": 4,
-    "every-mcp-probe": 1,
-    "SealKeeper": 2,
+    "every-mcp-probe": 2,
+    "SealKeeper": 3,
     "agentgid-catalog": 1,
     "hexagram-mcp-tool-watch": 1,
     "penomic": 3,
     "proofbench-probe": 1,
     "addrbook-probe": 1,
-    "factanker-probe": 2,
+    "factanker-probe": 3,
     "serverdex-probe": 1,
     "agentsindex-probe": 1,
     "generic-mcp-client": 1,
@@ -1482,11 +1483,11 @@
     "Agensus-Probe": 1,
     "NestDaddy MCP Directory": 2,
     "StoaBot": 1,
-    "agent-trust-probe": 1,
-    "other": 40
+    "agent-trust-probe": 2,
+    "other": 60
    },
    "bots": {
-    "sessions": 241,
+    "sessions": 305,
     "searches": 0,
     "otherCalls": 10
    },
@@ -1496,15 +1497,15 @@
     "otherCalls": 0
    },
    "people": {
-    "sessions": 17,
-    "searches": 7,
-    "otherCalls": 3
+    "sessions": 34,
+    "searches": 12,
+    "otherCalls": 6
    },
    "searchApps": {
-    "people:claude-code": 7
+    "people:claude-code": 12
    },
    "searchConnections": {
-    "people:claude-code": 2
+    "people:claude-code": 3
    }
   }
  }

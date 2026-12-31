@@ -1266,22 +1266,70 @@
   }
  },
  "2027-01-01": {
-  "sessions": 9,
-  "calls": {},
+  "sessions": 106,
+  "calls": {
+   "search_benefits": 2,
+   "data_status": 2,
+   "find_benefits": 1
+  },
   "clients": {
-   "mcpbeat": 2,
+   "mcpbeat": 28,
    "botsrated-mcp-probe": 1,
-   "contextdog": 1,
+   "contextdog": 5,
    "tested-mcp-directory": 1,
-   "alalanet-prober": 1,
-   "agent-collector": 1,
-   "protogrid-probe": 1,
-   "wellknown-prober your listing httpswellk": 1
+   "alalanet-prober": 14,
+   "agent-collector": 3,
+   "protogrid-probe": 2,
+   "wellknown-prober your listing httpswellk": 1,
+   "glimind-probe": 7,
+   "run.zero MCP Directory": 1,
+   "mcp": 3,
+   "quire": 1,
+   "assetgalaxy-mcp-check": 1,
+   "Astate": 3,
+   "glama": 4,
+   "mcphub-snapshot": 1,
+   "lurq-probe": 1,
+   "histor": 1,
+   "catalog-inspect": 1,
+   "HorizontalProbe": 1,
+   "glide-mcp-index": 1,
+   "telosnex-registry-check": 1,
+   "proofbench-probe": 1,
+   "SealKeeper": 2,
+   "beyond-probe": 1,
+   "mcp2-research": 1,
+   "blvkware-watchpin": 1,
+   "mcplookup.com-probe": 1,
+   "agentsieve-bot": 1,
+   "mcpindex-trust": 1,
+   "RankSharkBot": 1,
+   "kitscout-live-check": 1,
+   "BOTERNITY-MCP-Index": 1,
+   "agentgid-catalog": 1,
+   "hexagram-mcp-tool-watch": 1,
+   "agentprobe": 1,
+   "ps-mcp-tools-probe": 2,
+   "CyberXYZ-MCP-Check": 1,
+   "every-mcp-probe": 1,
+   "agent-trust-probe": 1,
+   "factanker-probe": 1,
+   "mcptry-health-check": 1,
+   "agentsindex-probe": 1,
+   "atpp-scan": 1
   },
   "bots": {
-   "sessions": 9,
-   "searches": 0,
-   "otherCalls": 0
+   "sessions": 106,
+   "searches": 2,
+   "otherCalls": 3
+  },
+  "searchApps": {
+   "bots:Astate": 1,
+   "bots:kitscout-live-check": 1
+  },
+  "searchConnections": {
+   "bots:Astate": 1,
+   "bots:kitscout-live-check": 1
   }
  }
 }

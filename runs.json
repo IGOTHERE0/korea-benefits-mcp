@@ -1535,6 +1535,101 @@
     "searches": 0,
     "otherCalls": 0
    }
+  },
+  "2026-12-31T11:14:31.219Z": {
+   "sessions": 78,
+   "calls": {
+    "data_status": 4,
+    "get_benefit_detail": 14,
+    "search_benefits": 6,
+    "__mcp_index_nonexistent__": 1
+   },
+   "clients": {
+    "talaria-catalog": 4,
+    "kbm-check": 1,
+    "claude-code": 17,
+    "smartbench-quality-probe": 1,
+    "alalanet-prober": 7,
+    "mcp-index": 1,
+    "glimind-probe": 5,
+    "mcpbeat": 13,
+    "agent-world-probe": 1,
+    "dvalinai-prober": 1,
+    "agora-probe": 1,
+    "agent-collector": 1,
+    "mcpcost": 1,
+    "contextdog": 2,
+    "Keeptact": 1,
+    "RankSharkBot": 1,
+    "mcp": 2,
+    "SundrybayChecker": 1,
+    "stackduke-mcp-scanner": 1,
+    "mcpwatch": 1,
+    "glama": 2,
+    "otter": 1,
+    "ToolVetProbe": 1,
+    "mcptry-health-check": 2,
+    "tanod-mcp-check": 1,
+    "stanchit": 1,
+    "Searchless2 MCP Inspector": 1,
+    "claude-ai": 1,
+    "openai-mcp": 1,
+    "agentatlas-uptime": 1,
+    "agent-trust-probe": 1,
+    "factanker-probe": 1,
+    "AnthropicClaudeAI": 1
+   },
+   "bots": {
+    "sessions": 56,
+    "searches": 0,
+    "otherCalls": 1
+   },
+   "checks": {
+    "sessions": 2,
+    "searches": 12,
+    "otherCalls": 1
+   },
+   "searchApps": {
+    "checks:kbm-check": 12,
+    "people:claude-code": 8
+   },
+   "searchConnections": {
+    "checks:kbm-check": 1,
+    "people:claude-code": 1
+   },
+   "people": {
+    "sessions": 20,
+    "searches": 8,
+    "otherCalls": 3
+   },
+   "webSearches": 11,
+   "webBy": {
+    "script": 11
+   },
+   "webScripts": {
+    "none@none": 11
+   }
+  }
+ },
+ "2027-01-01": {
+  "2026-12-31T11:14:31.219Z": {
+   "sessions": 9,
+   "calls": {},
+   "clients": {
+    "mcpbeat": 2,
+    "botsrated-mcp-probe": 1,
+    "contextdog": 1,
+    "tested-mcp-directory": 1,
+    "alalanet-prober": 1,
+    "agent-collector": 1,
+    "protogrid-probe": 1,
+    "wellknown-prober your listing httpswellk": 1
+   },
+   "bots": {
+    "sessions": 9,
+    "searches": 0,
+    "otherCalls": 0
+   }
   }
  }
 }

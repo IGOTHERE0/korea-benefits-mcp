@@ -1266,7 +1266,7 @@
   }
  },
  "2027-01-01": {
-  "sessions": 192,
+  "sessions": 197,
   "calls": {
    "search_benefits": 8,
    "data_status": 8,
@@ -1275,15 +1275,15 @@
    "__mcpcheckup_probe_nonexistent_tool__": 1
   },
   "clients": {
-   "mcpbeat": 45,
+   "mcpbeat": 47,
    "botsrated-mcp-probe": 1,
    "contextdog": 9,
    "tested-mcp-directory": 1,
-   "alalanet-prober": 23,
+   "alalanet-prober": 24,
    "agent-collector": 5,
    "protogrid-probe": 2,
    "wellknown-prober your listing httpswellk": 1,
-   "glimind-probe": 14,
+   "glimind-probe": 15,
    "run.zero MCP Directory": 1,
    "mcp": 4,
    "quire": 1,
@@ -1325,10 +1325,11 @@
    "NestDaddy MCP Directory": 1,
    "AnthropicClaudeAI": 2,
    "claude-code": 14,
-   "other": 20
+   "other": 20,
+   "mctop": 1
   },
   "bots": {
-   "sessions": 176,
+   "sessions": 181,
    "searches": 2,
    "otherCalls": 7
   },

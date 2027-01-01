@@ -1701,6 +1701,21 @@
    "webScripts": {
     "none@none": 11
    }
+  },
+  "2027-01-01T11:15:31.281Z": {
+   "sessions": 5,
+   "calls": {},
+   "clients": {
+    "mcpbeat": 2,
+    "alalanet-prober": 1,
+    "glimind-probe": 1,
+    "mctop": 1
+   },
+   "bots": {
+    "sessions": 5,
+    "searches": 0,
+    "otherCalls": 0
+   }
   }
  }
 }

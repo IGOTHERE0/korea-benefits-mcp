@@ -1266,31 +1266,33 @@
   }
  },
  "2027-01-01": {
-  "sessions": 106,
+  "sessions": 192,
   "calls": {
-   "search_benefits": 2,
-   "data_status": 2,
-   "find_benefits": 1
+   "search_benefits": 8,
+   "data_status": 8,
+   "find_benefits": 2,
+   "get_benefit_detail": 2,
+   "__mcpcheckup_probe_nonexistent_tool__": 1
   },
   "clients": {
-   "mcpbeat": 28,
+   "mcpbeat": 45,
    "botsrated-mcp-probe": 1,
-   "contextdog": 5,
+   "contextdog": 9,
    "tested-mcp-directory": 1,
-   "alalanet-prober": 14,
-   "agent-collector": 3,
+   "alalanet-prober": 23,
+   "agent-collector": 5,
    "protogrid-probe": 2,
    "wellknown-prober your listing httpswellk": 1,
-   "glimind-probe": 7,
+   "glimind-probe": 14,
    "run.zero MCP Directory": 1,
-   "mcp": 3,
+   "mcp": 4,
    "quire": 1,
    "assetgalaxy-mcp-check": 1,
    "Astate": 3,
-   "glama": 4,
+   "glama": 6,
    "mcphub-snapshot": 1,
    "lurq-probe": 1,
-   "histor": 1,
+   "histor": 2,
    "catalog-inspect": 1,
    "HorizontalProbe": 1,
    "glide-mcp-index": 1,
@@ -1302,8 +1304,8 @@
    "blvkware-watchpin": 1,
    "mcplookup.com-probe": 1,
    "agentsieve-bot": 1,
-   "mcpindex-trust": 1,
-   "RankSharkBot": 1,
+   "mcpindex-trust": 2,
+   "RankSharkBot": 2,
    "kitscout-live-check": 1,
    "BOTERNITY-MCP-Index": 1,
    "agentgid-catalog": 1,
@@ -1313,23 +1315,44 @@
    "CyberXYZ-MCP-Check": 1,
    "every-mcp-probe": 1,
    "agent-trust-probe": 1,
-   "factanker-probe": 1,
+   "factanker-probe": 2,
    "mcptry-health-check": 1,
    "agentsindex-probe": 1,
-   "atpp-scan": 1
+   "atpp-scan": 1,
+   "mcpfield": 1,
+   "plug.directory-prober": 1,
+   "Agensus-Probe": 1,
+   "NestDaddy MCP Directory": 1,
+   "AnthropicClaudeAI": 2,
+   "claude-code": 14,
+   "other": 20
   },
   "bots": {
-   "sessions": 106,
+   "sessions": 176,
    "searches": 2,
-   "otherCalls": 3
+   "otherCalls": 7
   },
   "searchApps": {
    "bots:Astate": 1,
-   "bots:kitscout-live-check": 1
+   "bots:kitscout-live-check": 1,
+   "people:claude-code": 8
   },
   "searchConnections": {
    "bots:Astate": 1,
-   "bots:kitscout-live-check": 1
+   "bots:kitscout-live-check": 1,
+   "people:claude-code": 2
+  },
+  "people": {
+   "sessions": 16,
+   "searches": 8,
+   "otherCalls": 4
+  },
+  "webSearches": 11,
+  "webBy": {
+   "script": 11
+  },
+  "webScripts": {
+   "none@none": 11
   }
  }
 }

@@ -117,6 +117,7 @@ export function formatDetail(b: Benefit, liveNote?: string): string {
   if (e.marital) cond.push(e.marital === "married" ? "기혼자" : "미혼자");
   for (const g of e.groups) cond.push(`${g.label}: ${g.anyOf.map(tagLabel).join(", ")} 중 하나`);
   if (e.businessOnly) cond.push("사업자·기관 대상");
+  for (const h of e.hiddenTargets ?? []) cond.push(h.label);
   for (const n of e.notes) cond.push(n);
   if (cond.length) L.push(`\n## 자동 판정에 쓰는 조건\n- ${cond.join("\n- ")}`);
   const det = Object.entries(b.details).filter(([, v]) => v && v.trim());

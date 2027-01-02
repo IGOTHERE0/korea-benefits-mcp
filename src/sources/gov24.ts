@@ -7,6 +7,7 @@ import type { Benefit, TagGroup } from "../types.js";
 import { parseLeadingRegion } from "../regions.js";
 import { placeFromOrgName } from "../sigungu.js";
 import { parseIncomeByAge } from "../income.js";
+import { hiddenTargets } from "../hidden-target.js";
 import { mapLimit, SYNC_CONCURRENCY, parseRanges, fetchJson, isYes, medianPercents, num, normalizeServiceKey, redact, str } from "../util.js";
 
 export const GOV24_BASE = process.env.GOV24_BASE_URL || "https://api.odcloud.kr/api/gov24/v3";
@@ -157,7 +158,7 @@ export function normalizeGov24(service: Record<string, unknown>, cond?: Record<s
     keywords: [str(service["지원유형"]), str(service["서비스분야"]), userType].filter(Boolean),
     views: num(service["조회수"]),
     updatedAt: str(service["수정일시"]) || undefined,
-    eligibility: { minAge, maxAge, incomeMedianBands, medianIncomeMaxPercent, incomeByAge, groups, businessOnly, notes },
+    eligibility: { minAge, maxAge, incomeMedianBands, medianIncomeMaxPercent, incomeByAge, groups, businessOnly, hiddenTargets: hiddenTargets(str(service["서비스명"]), str(service["지원대상"]), groups.flatMap((g) => g.anyOf)), notes },
     details: {
       지원유형: str(service["지원유형"]),
       사용자구분: userType,

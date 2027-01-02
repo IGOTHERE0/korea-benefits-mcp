@@ -188,6 +188,14 @@ export function evaluate(b: Benefit, p: Profile, opts: MatchOptions = {}): Match
     reasons.push("사업자 대상");
   }
 
+  // 원문에만 있는 좁은 대상 (수산물 수출, 상수원 주민, 난민 등)
+  for (const h of e.hiddenTargets ?? []) {
+    if (h.unless?.some((t) => tags.has(t))) continue;
+    checks.push(h.label);
+    maybe = true;
+    score -= 4;
+  }
+
   // 지역
   if (b.region.scope === "local") {
     if (sido) {

@@ -1377,41 +1377,43 @@
   }
  },
  "2027-01-02": {
-  "sessions": 77,
+  "sessions": 179,
   "calls": {
-   "find_benefits": 2,
-   "data_status": 1,
-   "search_benefits": 1
+   "find_benefits": 6,
+   "data_status": 5,
+   "search_benefits": 32,
+   "get_benefit_detail": 9,
+   "__mcpcheckup_probe_nonexistent_tool__": 1
   },
   "clients": {
-   "alalanet-prober": 10,
+   "alalanet-prober": 20,
    "botsrated-mcp-probe": 1,
-   "mcpbeat": 19,
-   "glimind-probe": 7,
-   "glama": 3,
-   "protogrid-probe": 1,
+   "mcpbeat": 38,
+   "glimind-probe": 13,
+   "glama": 7,
+   "protogrid-probe": 2,
    "zelsu-marketplace-probe": 1,
-   "agent-trust-probe": 1,
+   "agent-trust-probe": 2,
    "BonatraceBot": 2,
    "quire": 1,
-   "mcp": 2,
+   "mcp": 4,
    "proofbench-probe": 1,
    "smartbench-quality-probe": 2,
    "mcp-ficha-probe": 1,
-   "contextdog": 3,
+   "contextdog": 8,
    "frontierbuilder-mcp-audit": 1,
    "mcphub-snapshot": 1,
-   "agent-collector": 2,
-   "mcptry-health-check": 1,
+   "agent-collector": 4,
+   "mcptry-health-check": 2,
    "HorizontalProbe": 1,
    "topways": 1,
    "InvokeRankBot": 1,
    "ventru-health": 1,
-   "histor": 1,
+   "histor": 2,
    "mcp2-research": 1,
    "mcpindex-trust": 1,
    "blvkware-watchpin": 1,
-   "RankSharkBot": 1,
+   "RankSharkBot": 2,
    "DuamiBot": 1,
    "BrunoSan-KI-Tools": 1,
    "kitscout-live-check": 1,
@@ -1419,23 +1421,53 @@
    "hexagram-mcp-tool-watch": 1,
    "agentgid-catalog": 1,
    "mcp-inspector": 1,
-   "beyond-probe": 1
+   "beyond-probe": 1,
+   "agentsieve-bot": 1,
+   "creora-registry-verifier": 1,
+   "siphon-link": 1,
+   "SealKeeper": 1,
+   "factanker-probe": 1,
+   "agentsindex-probe": 1,
+   "heartbeat": 1,
+   "Cortex": 1,
+   "AgentSLA-Oracle": 1,
+   "agentprobe": 1,
+   "AnthropicClaudeAI": 2,
+   "atpp-scan": 1,
+   "mcpguard": 1,
+   "7maps-bot": 1,
+   "other": 34
   },
   "bots": {
-   "sessions": 76,
+   "sessions": 160,
    "searches": 1,
-   "otherCalls": 3
+   "otherCalls": 13
   },
   "searchApps": {
-   "bots:kitscout-live-check": 1
+   "bots:kitscout-live-check": 1,
+   "people:claude-code": 36
   },
   "searchConnections": {
-   "bots:kitscout-live-check": 1
+   "bots:kitscout-live-check": 1,
+   "people:claude-code": 1
   },
   "checks": {
    "sessions": 1,
    "searches": 0,
    "otherCalls": 0
+  },
+  "people": {
+   "sessions": 18,
+   "searches": 36,
+   "otherCalls": 3
+  },
+  "webSearches": 84,
+  "webBy": {
+   "script": 84
+  },
+  "webScripts": {
+   "node@none": 73,
+   "none@none": 11
   }
  }
 }

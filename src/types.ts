@@ -41,6 +41,12 @@ export interface IncomeByAge {
   maxPercent?: number;
 }
 
+/** 원문에는 있지만 조건 코드에 없고 우리가 묻지도 않는 좁은 대상. unless 태그가 있는 사람에게는 쓰지 않는다 */
+export interface HiddenTarget {
+  label: string;
+  unless?: Tag[];
+}
+
 export interface Eligibility {
   minAge?: number;
   maxAge?: number;
@@ -61,6 +67,8 @@ export interface Eligibility {
   groups: TagGroup[];
   /** 개인이 아니라 사업자·법인 대상 */
   businessOnly?: boolean;
+  /** 있으면 "조건 맞음"이 아니라 "확인 필요" */
+  hiddenTargets?: HiddenTarget[];
   /** 자동으로 판정하지 못한 조건 (사람이 확인할 것) */
   notes: string[];
 }

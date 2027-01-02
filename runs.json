@@ -1869,45 +1869,110 @@
    }
   },
   "2027-01-02T07:01:07.039Z": {
-   "sessions": 50,
+   "sessions": 160,
    "calls": {
-    "data_status": 3
+    "data_status": 8,
+    "__mcp_index_nonexistent__": 1
    },
    "clients": {
     "deckhand-agent-guide-check": 1,
-    "mcpbeat": 9,
-    "SealKeeper": 1,
-    "smartbench-quality-probe": 2,
-    "claude-code": 8,
-    "agent-collector": 1,
+    "mcpbeat": 30,
+    "SealKeeper": 2,
+    "smartbench-quality-probe": 3,
+    "claude-code": 20,
+    "agent-collector": 3,
     "ryft-mcp-census": 1,
-    "alalanet-prober": 4,
-    "glimind-probe": 3,
-    "contextdog": 2,
-    "glama": 2,
+    "alalanet-prober": 15,
+    "glimind-probe": 11,
+    "contextdog": 6,
+    "glama": 5,
     "AnthropicClaudeAI": 1,
     "mcp-radar": 1,
     "saanora-moons": 1,
     "mcp-client": 1,
     "ToolVetProbe": 1,
-    "talaria-catalog": 3,
-    "factanker-probe": 1,
+    "talaria-catalog": 4,
+    "factanker-probe": 2,
     "allagents-verify": 1,
-    "protogrid-probe": 1,
+    "protogrid-probe": 2,
     "lastseen-schema-probe": 1,
     "frontierbuilder-mcp-audit": 1,
     "agentdirectory-exchange-health": 2,
-    "tested-mcp-directory": 1
+    "tested-mcp-directory": 1,
+    "reliability-bureau-spike": 3,
+    "mcp": 2,
+    "f1nd3r-fleet-audit": 2,
+    "agent-index": 1,
+    "agentrecord-census": 1,
+    "agent-trust-probe": 1,
+    "beyond-probe": 3,
+    "fmf-tools-directory-verifier": 1,
+    "securemyagent-registry": 1,
+    "every-mcp-probe": 1,
+    "mcp-health-check": 1,
+    "mcp-index": 1,
+    "agent-world-probe": 1,
+    "mcpcost": 1,
+    "glimind-check": 6,
+    "anlyon-radar-indexer": 1,
+    "mctop": 1,
+    "wellknown-prober your listing httpswellk": 1,
+    "SundrybayChecker": 1,
+    "stackduke-mcp-scanner": 1,
+    "mcpwatch": 1,
+    "otter": 1,
+    "Junius-MCP-Inspector": 1,
+    "stanchit": 1,
+    "ilbow-inspector": 1,
+    "connectorrank": 1,
+    "other": 7
    },
    "bots": {
-    "sessions": 41,
+    "sessions": 137,
+    "searches": 0,
+    "otherCalls": 1
+   },
+   "people": {
+    "sessions": 21,
+    "searches": 0,
+    "otherCalls": 8
+   },
+   "checks": {
+    "sessions": 2,
+    "searches": 0,
+    "otherCalls": 0
+   }
+  }
+ },
+ "2027-01-03": {
+  "2027-01-02T07:01:07.039Z": {
+   "sessions": 28,
+   "calls": {},
+   "clients": {
+    "mcpbeat": 8,
+    "beyond-probe": 2,
+    "claude-code": 1,
+    "botsrated-mcp-probe": 1,
+    "alalanet-prober": 4,
+    "contextdog": 2,
+    "chathome-skills-probe": 1,
+    "glama": 1,
+    "ps-mcp-tools-probe": 2,
+    "glimind-probe": 2,
+    "quire": 1,
+    "mcp": 1,
+    "agent-trust-probe": 1,
+    "mcphub-snapshot": 1
+   },
+   "bots": {
+    "sessions": 27,
     "searches": 0,
     "otherCalls": 0
    },
    "people": {
-    "sessions": 9,
+    "sessions": 1,
     "searches": 0,
-    "otherCalls": 3
+    "otherCalls": 0
    }
   }
  }
